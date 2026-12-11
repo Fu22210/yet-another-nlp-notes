@@ -1,0 +1,62 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import { withBase } from '../utils/notes';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Personal study notes for Natural Language Processing.',
+} = Astro.props;
+
+const repoUrl = 'https://github.com/Fu22210/ml-notes';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <div class="header-row">
+          <a class="site-title" href={withBase('/')}>NLP Notes</a>
+          <nav class="site-nav" aria-label="Main navigation">
+            <a href={withBase('/')}>Contents</a>
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-row">
+          <span>NLP Notes · <a href={repoUrl} target="_blank" rel="noopener noreferrer">Fu22210/ml-notes</a></span>
+          <span>Markdown + KaTeX</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
