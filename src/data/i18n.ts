@@ -1,5 +1,7 @@
 import type { Lang } from '../utils/notes';
 
+export const AUTHOR_GITHUB_URL = 'https://github.com/Fu22210';
+export const AUTHOR_EMAIL = 'kariagin.tm@phystech.edu';
 export const REPO_URL = 'https://github.com/Fu22210/yet-another-nlp-notes';
 export const YSDA_URL = 'https://github.com/yandexdataschool/nlp_course';
 export const BRAINLAB_URL = 'https://github.com/BRAIn-Lab-teaching/ADDITIONAL-CHAPTERS-NLP-COURSE';
@@ -13,6 +15,10 @@ export const UI: Record<
     metaDesc: string;
     brandTitle: string;
     subtitle: string;
+    authorLabel: string;
+    authorName: string;
+    emailLabel: string;
+    sourceLabel: string;
     contents: string;
     chaptersWord: (n: number) => string;
     chaptersDrawer: (n: number) => string;
@@ -23,14 +29,12 @@ export const UI: Record<
     copy: string;
     copied: string;
     copyError: string;
-    introBeforeFolder: string;
-    introFolder: string;
-    introAfterFolder: string;
+    introStart: string;
     ysdaLabel: string;
     brainLabLabel: string;
+    introAnd: string;
     voitaLabel: string;
-    introEnding: string;
-    footerTitle: string;
+    introEnd: string;
     emptyRail: string;
     emptyBody: string;
   }
@@ -39,9 +43,13 @@ export const UI: Record<
     htmlLang: 'en',
     pageTitle: 'Yet Another NLP Notes',
     metaDesc:
-      "Yet Another NLP Notes — personal Natural Language Processing study notes based on YSDA NLP, BRAIn Lab Additional Chapters in NLP, Lena Voita's course, and papers.",
+      "Yet Another NLP Notes by Timofey Karyagin — Natural Language Processing study notes based on YSDA NLP, BRAIn Lab Additional Chapters in NLP, Lena Voita's course, and papers.",
     brandTitle: 'Yet Another NLP Notes',
     subtitle: 'Natural Language Processing',
+    authorLabel: 'Author',
+    authorName: 'Timofey Karyagin',
+    emailLabel: 'Email',
+    sourceLabel: 'Repository',
     contents: 'Contents',
     chaptersWord: (n) => (n === 1 ? '1 chapter' : `${n} chapters`),
     chaptersDrawer: (n) => `Chapters (${n})`,
@@ -52,24 +60,26 @@ export const UI: Record<
     copy: 'Copy',
     copied: 'Copied',
     copyError: 'Error',
-    introBeforeFolder: 'Personal study notes compiled into a single page from standalone Markdown chapters in ',
-    introFolder: 'notes/en/',
-    introAfterFolder: '. Based on the ',
+    introStart: 'Study notes on Natural Language Processing, written as a companion to the ',
     ysdaLabel: 'YSDA NLP course',
     brainLabLabel: "BRAIn Lab's Additional Chapters in NLP",
+    introAnd: ', and ',
     voitaLabel: "Lena Voita's NLP Course",
-    introEnding: ', and papers and topics I find interesting along the way.',
-    footerTitle: 'Yet Another NLP Notes',
+    introEnd: ', alongside papers and side topics worth writing down.',
     emptyRail: 'No chapters yet',
-    emptyBody: 'No chapters yet. Create the first one in notes/en/ with ./note new "Title".',
+    emptyBody: 'Chapters are in progress and will appear here soon.',
   },
   ru: {
     htmlLang: 'ru',
     pageTitle: 'Ещё один конспект по NLP',
     metaDesc:
-      'Ещё один конспект по NLP — личный конспект на основе курса ШАД (YSDA), курса BRAIn Lab «Избранные главы NLP», учебника Лены Войты и статей.',
+      'Ещё один конспект по NLP (Тимофей Карягин) — конспект на основе курса ШАД (YSDA), курса BRAIn Lab «Избранные главы NLP», учебника Лены Войты и статей.',
     brandTitle: 'Ещё один конспект по NLP',
     subtitle: 'Обработка естественного языка',
+    authorLabel: 'Автор',
+    authorName: 'Тимофей Карягин',
+    emailLabel: 'Почта',
+    sourceLabel: 'Репозиторий',
     contents: 'Содержание',
     chaptersWord: (n) => {
       const m10 = n % 10;
@@ -86,15 +96,13 @@ export const UI: Record<
     copy: 'Копировать',
     copied: 'Скопировано',
     copyError: 'Ошибка',
-    introBeforeFolder: 'Личный конспект, собранный в одну страницу из отдельных Markdown-глав в ',
-    introFolder: 'notes/ru/',
-    introAfterFolder: '. Основан на ',
-    ysdaLabel: 'курсе ШАД (YSDA) по NLP',
-    brainLabLabel: 'курсе BRAIn Lab «Избранные главы NLP»',
-    voitaLabel: 'учебнике Лены Войты по NLP',
-    introEnding: ', а также на статьях и темах, которые показались мне интересными.',
-    footerTitle: 'Ещё один конспект по NLP',
+    introStart: 'Рабочий конспект по обработке естественного языка на основе ',
+    ysdaLabel: 'курса ШАД (YSDA) по NLP',
+    brainLabLabel: 'курса BRAIn Lab «Избранные главы NLP»',
+    introAnd: ' и ',
+    voitaLabel: 'учебника Лены Войты',
+    introEnd: ', дополненный разборами статей и тем, которые захотелось записать для себя.',
     emptyRail: 'Глав пока нет',
-    emptyBody: 'Глав пока нет. Создайте первую в notes/ru/ командой ./note new "Название" --lang ru.',
+    emptyBody: 'Главы в процессе написания и скоро появятся здесь.',
   },
 };

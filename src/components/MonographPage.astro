@@ -2,7 +2,15 @@
 import { getCollection, render } from 'astro:content';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
-import { BRAINLAB_URL, REPO_URL, UI, VOITA_URL, YSDA_URL } from '../data/i18n';
+import {
+  AUTHOR_EMAIL,
+  AUTHOR_GITHUB_URL,
+  BRAINLAB_URL,
+  REPO_URL,
+  UI,
+  VOITA_URL,
+  YSDA_URL,
+} from '../data/i18n';
 import { chapterSlug, formatDate, getLangNotes, noteOrder, withBase, type Lang } from '../utils/notes';
 
 interface Props {
@@ -176,31 +184,47 @@ const ruHref = withBase('/ru/');
           </div>
           <p class="book-subtitle">{t.subtitle}</p>
           <p class="book-abstract">
-            {t.introBeforeFolder}<code>{t.introFolder}</code>{t.introAfterFolder}
+            {t.introStart}
             <a href={YSDA_URL} target="_blank" rel="noopener noreferrer">{t.ysdaLabel}</a>,{' '}
-            <a href={BRAINLAB_URL} target="_blank" rel="noopener noreferrer">{t.brainLabLabel}</a>,{' '}
-            <a href={VOITA_URL} target="_blank" rel="noopener noreferrer">{t.voitaLabel}</a>{t.introEnding}
+            <a href={BRAINLAB_URL} target="_blank" rel="noopener noreferrer">{t.brainLabLabel}</a>
+            {t.introAnd}
+            <a href={VOITA_URL} target="_blank" rel="noopener noreferrer">{t.voitaLabel}</a>{t.introEnd}
           </p>
-          <div class="book-colophon">
-            <span>{t.chaptersWord(chapters.length)}</span>
-            {latestDateStr && <span>{t.updated(latestDateStr)}</span>}
-            <span class="lang-switch" aria-label="Language">
-              {lang === 'en' ? (
-                <span class="lang-current" aria-current="page">EN</span>
-              ) : (
-                <a class="lang-link" href={enHref} data-lang-switch>EN</a>
-              )}
-              <span class="lang-sep" aria-hidden="true">/</span>
-              {lang === 'ru' ? (
-                <span class="lang-current" aria-current="page">RU</span>
-              ) : (
-                <a class="lang-link" href={ruHref} data-lang-switch>RU</a>
-              )}
-            </span>
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-              github.com/Fu22210/yet-another-nlp-notes
-            </a>
-          </div>
+          <dl class="book-meta">
+            <div class="book-meta-row">
+              <dt>{t.authorLabel}</dt>
+              <dd class="book-meta-links">
+                <a class="author-name" href={AUTHOR_GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                  {t.authorName}
+                </a>
+                <a href={AUTHOR_GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href={`mailto:${AUTHOR_EMAIL}`}>{t.emailLabel}</a>
+              </dd>
+            </div>
+            <div class="book-meta-row">
+              <dt>{t.sourceLabel}</dt>
+              <dd class="book-meta-links">
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                  Fu22210/yet-another-nlp-notes
+                </a>
+                {chapters.length > 0 && <span>{t.chaptersWord(chapters.length)}</span>}
+                {latestDateStr && <span>{t.updated(latestDateStr)}</span>}
+                <span class="lang-switch" aria-label="Language">
+                  {lang === 'en' ? (
+                    <span class="lang-current" aria-current="page">EN</span>
+                  ) : (
+                    <a class="lang-link" href={enHref} data-lang-switch>EN</a>
+                  )}
+                  <span class="lang-sep" aria-hidden="true">/</span>
+                  {lang === 'ru' ? (
+                    <span class="lang-current" aria-current="page">RU</span>
+                  ) : (
+                    <a class="lang-link" href={ruHref} data-lang-switch>RU</a>
+                  )}
+                </span>
+              </dd>
+            </div>
+          </dl>
         </header>
 
         <section class="book-toc" id="contents" aria-label={t.contents}>
@@ -269,7 +293,7 @@ const ruHref = withBase('/ru/');
         ))}
 
         <footer class="page-footer">
-          <span>{t.footerTitle}</span>
+          <a href={AUTHOR_GITHUB_URL} target="_blank" rel="noopener noreferrer">{t.authorName}</a>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
             Fu22210/yet-another-nlp-notes
           </a>
