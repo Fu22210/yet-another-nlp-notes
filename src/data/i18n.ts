@@ -48,6 +48,7 @@ export const UI: Record<
     chaptersWord: (n: number) => string;
     chaptersDrawer: (n: number) => string;
     chapterLabel: (n: number) => string;
+    partLabel: (roman: string) => string;
     updated: (d: string) => string;
     top: string;
     printPdf: string;
@@ -100,6 +101,7 @@ export const UI: Record<
     chaptersWord: (n) => (n === 1 ? '1 chapter' : `${n} chapters`),
     chaptersDrawer: (n) => `Chapters (${n})`,
     chapterLabel: (n) => `Chapter ${n}`,
+    partLabel: (roman) => `Part ${roman}`,
     updated: (d) => `Updated ${d}`,
     top: 'Top',
     printPdf: 'Print / PDF',
@@ -157,6 +159,7 @@ export const UI: Record<
     },
     chaptersDrawer: (n) => `Главы (${n})`,
     chapterLabel: (n) => `Глава ${n}`,
+    partLabel: (roman) => `Часть ${roman}`,
     updated: (d) => `Обновлено ${d}`,
     top: 'Наверх',
     printPdf: 'Печать / PDF',

@@ -8,6 +8,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOTES_DIR = path.join(ROOT, 'notes');
 const LIVE_URL = 'https://fu22210.github.io/yet-another-nlp-notes/';
 
+const BUILTIN_PARTS = [
+  { key: 'classical', en: 'Classical NLP', ru: 'Классический NLP' },
+  { key: 'neural', en: 'Neural NLP & Transformers', ru: 'Нейросетевой NLP и трансформеры' },
+  { key: 'llm', en: 'Large Language Models', ru: 'Большие языковые модели (LLM)' },
+  { key: 'efficiency', en: 'Efficient Training & Inference', ru: 'Эффективное обучение и инференс' },
+  { key: 'special', en: 'Selected Topics & Papers', ru: 'Избранные темы и статьи' },
+];
+
 const CYR_MAP = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z',
   и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
@@ -48,15 +56,19 @@ function nextOrderNumber(langs) {
   return max + 1;
 }
 
-function parseFrontmatterTitle(filePath) {
+function parseFrontmatter(filePath) {
   const raw = fs.readFileSync(filePath, 'utf8');
   const m = raw.match(/^---\s*\n([\s\S]*?)\n---/);
-  if (!m) return path.basename(filePath, '.md');
+  if (!m) return { title: path.basename(filePath, '.md'), part: '' };
   const titleLine = m[1].match(/^title:\s*(.+)$/m);
-  return titleLine ? titleLine[1].trim().replace(/^["']|["']$/g, '') : path.basename(filePath, '.md');
+  const partLine = m[1].match(/^(?:part|section):\s*(.+)$/m);
+  return {
+    title: titleLine ? titleLine[1].trim().replace(/^["']|["']$/g, '') : path.basename(filePath, '.md'),
+    part: partLine ? partLine[1].trim().replace(/^["']|["']$/g, '') : '',
+  };
 }
 
-function createChapterFile(lang, filename, title) {
+function createChapterFile(lang, filename, title, part) {
   const dir = path.join(NOTES_DIR, lang);
   fs.mkdirSync(dir, { recursive: true });
   const filePath = path.join(dir, filename);
@@ -65,18 +77,10 @@ function createChapterFile(lang, filename, title) {
     process.exit(1);
   }
   const heading = lang === 'ru' ? '## Обзор' : '## Overview';
-  const content = [
-    '---',
-    `title: ${title}`,
-    `date: ${todayISO()}`,
-    'summary: ""',
-    '---',
-    '',
-    heading,
-    '',
-    '',
-  ].join('\n');
-  fs.writeFileSync(filePath, content, 'utf8');
+  const lines = ['---', `title: ${title}`];
+  if (part) lines.push(`part: ${part}`);
+  lines.push(`date: ${todayISO()}`, 'summary: ""', '---', '', heading, '', '');
+  fs.writeFileSync(filePath, lines.join('\n'), 'utf8');
   return filePath;
 }
 
@@ -84,6 +88,7 @@ function cmdNew(args) {
   let lang = 'en';
   let both = false;
   let openEditor = false;
+  let part = '';
   const titleParts = [];
 
   for (let i = 0; i < args.length; i++) {
@@ -94,6 +99,8 @@ function cmdNew(args) {
         process.exit(1);
       }
       lang = val;
+    } else if (args[i] === '--part' || args[i] === '-p') {
+      part = args[++i] || '';
     } else if (args[i] === '--both' || args[i] === '-b') {
       both = true;
     } else if (args[i] === '--open' || args[i] === '-o') {
@@ -105,7 +112,7 @@ function cmdNew(args) {
 
   const title = titleParts.join(' ').trim();
   if (!title) {
-    console.error('Usage: ./note new "Chapter Title" [--lang en|ru | --both] [--open]');
+    console.error('Usage: ./note new "Chapter Title" [--part classical|neural|llm|efficiency|special|"Custom"] [--lang en|ru | --both] [--open]');
     process.exit(1);
   }
 
@@ -116,7 +123,7 @@ function cmdNew(args) {
 
   const created = [];
   for (const l of targetLangs) {
-    const filePath = createChapterFile(l, filename, title);
+    const filePath = createChapterFile(l, filename, title, part);
     created.push(filePath);
     const urlPath = l === 'ru' ? 'ru/notes/' : 'notes/';
     console.log(`Created notes/${l}/${filename}`);
@@ -129,6 +136,14 @@ function cmdNew(args) {
   }
 }
 
+function cmdParts() {
+  console.log('Predefined parts (configured in src/data/parts.ts):');
+  for (const p of BUILTIN_PARTS) {
+    console.log(`  ${p.key.padEnd(12)} EN: ${p.en.padEnd(32)} RU: ${p.ru}`);
+  }
+  console.log('\nYou can also pass any custom name: ./note new "Agents" --part "Agents & Tool Use"');
+}
+
 function cmdList() {
   for (const lang of ['en', 'ru']) {
     const files = getNotes(lang);
@@ -138,8 +153,9 @@ function cmdList() {
       continue;
     }
     for (const f of files) {
-      const title = parseFrontmatterTitle(path.join(NOTES_DIR, lang, f));
-      console.log(`  notes/${lang}/${f.padEnd(28)} ${title}`);
+      const { title, part } = parseFrontmatter(path.join(NOTES_DIR, lang, f));
+      const tag = part ? `[${part}] ` : '';
+      console.log(`  notes/${lang}/${f.padEnd(28)} ${tag}${title}`);
     }
   }
 }
@@ -208,10 +224,11 @@ function showHelp() {
   console.log(`Usage: ./note <command> [args]
 
 Commands:
-  new "Title" [--lang en|ru | --both] [--open]  Create next numbered chapter
-  dev                                           Start live preview (http://localhost:4321/yet-another-nlp-notes/)
-  list                                          List EN and RU chapters
-  push ["commit message"] [--dry-run]           Verify build, commit all changes, and push
+  new "Title" [--part key] [--lang en|ru | --both] [--open]  Create next chapter
+  parts                                                      Show built-in course parts
+  dev                                                        Start live preview
+  list                                                       List EN and RU chapters
+  push ["commit message"] [--dry-run]                        Verify build, commit, and push
 `);
 }
 
@@ -219,6 +236,9 @@ const [cmd, ...rest] = process.argv.slice(2);
 switch (cmd) {
   case 'new':
     cmdNew(rest);
+    break;
+  case 'parts':
+    cmdParts();
     break;
   case 'list':
   case 'ls':

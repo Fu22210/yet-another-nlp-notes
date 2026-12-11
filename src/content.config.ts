@@ -5,8 +5,9 @@ const notes = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './notes' }),
   schema: z.object({
     title: z.string(),
-    order: z.number().optional(),
+    part: z.string().optional(),
     section: z.string().optional(),
+    order: z.number().optional(),
     date: z.coerce.date().optional(),
     summary: z.string().optional(),
   }),

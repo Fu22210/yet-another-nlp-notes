@@ -13,7 +13,14 @@ import {
   VOITA_URL,
   YSDA_URL,
 } from '../data/i18n';
-import { chapterSlug, formatDate, getLangNotes, noteOrder, withBase, type Lang } from '../utils/notes';
+import {
+  chapterSlug,
+  formatDate,
+  getLangNotes,
+  groupChaptersByPart,
+  withBase,
+  type Lang,
+} from '../utils/notes';
 
 interface Props {
   lang: Lang;
@@ -24,28 +31,40 @@ const t = UI[lang];
 const allEntries = await getCollection('notes');
 const langNotes = getLangNotes(allEntries, lang);
 
-const chapters = await Promise.all(
-  langNotes.map(async (entry, idx) => {
+const rendered = await Promise.all(
+  langNotes.map(async (entry) => {
     const { headings } = await render(entry);
     const slug = chapterSlug(entry.id);
-    const num = noteOrder(entry) < 9999 ? noteOrder(entry) : idx + 1;
-    const sections = headings
-      .filter((h) => h.depth === 2)
-      .map((h, sIdx) => ({
-        id: h.slug,
-        text: h.text,
-        label: `${num}.${sIdx + 1}`,
-      }));
-
     return {
       entry,
       slug,
-      num,
       dateStr: formatDate(entry.data.date, lang),
-      sections,
+      rawH2s: headings.filter((h) => h.depth === 2),
     };
   })
 );
+
+const { hasParts, groups: rawGroups } = groupChaptersByPart(rendered, lang);
+
+let runningNum = 0;
+const groups = rawGroups.map((group) => ({
+  ...group,
+  items: group.items.map((item) => {
+    runningNum += 1;
+    const num = runningNum;
+    return {
+      ...item,
+      num,
+      sections: item.rawH2s.map((h, sIdx) => ({
+        id: h.slug,
+        text: h.text,
+        label: `${num}.${sIdx + 1}`,
+      })),
+    };
+  }),
+}));
+
+const totalChapters = runningNum;
 
 const latestDate = langNotes
   .map((n) => n.data.date)
@@ -107,9 +126,9 @@ const notesHref = withBase(lang === 'ru' ? '/ru/notes/' : '/notes/');
             <a class="btn-link" href={REPO_URL} target="_blank" rel="noopener noreferrer">
               {t.repoLinkLabel}
             </a>
-            {chapters.length > 0 && (
+            {totalChapters > 0 && (
               <span class="cover-stat">
-                {t.chaptersWord(chapters.length)}
+                {t.chaptersWord(totalChapters)}
                 {latestDateStr ? `, ${t.updated(latestDateStr).toLowerCase()}` : ''}
               </span>
             )}
@@ -153,37 +172,49 @@ const notesHref = withBase(lang === 'ru' ? '/ru/notes/' : '/notes/');
         <section class="home-toc" id="contents" aria-label={t.contentsHeading}>
           <div class="home-toc-header">
             <h2 class="book-toc-heading">{t.contentsHeading}</h2>
-            {chapters.length > 0 && (
+            {totalChapters > 0 && (
               <a class="home-toc-all" href={notesHref}>{t.readNotesCta}</a>
             )}
           </div>
-          {chapters.length > 0 ? (
-            <ol class="toc-list">
-              {chapters.map((ch) => (
-                <li class="toc-chapter">
-                  <div class="toc-chapter-row">
-                    <span class="toc-chapter-num">{ch.num}.</span>
-                    <a class="toc-chapter-link" href={`${notesHref}#${ch.slug}`}>
-                      {ch.entry.data.title}
+          {totalChapters > 0 ? (
+            groups.map((group) => (
+              <div class="toc-part">
+                {hasParts && group.roman && group.title && (
+                  <h3 class="toc-part-heading">
+                    <span class="toc-part-roman">{t.partLabel(group.roman)}</span>
+                    <a class="toc-part-title" href={`${notesHref}#part-${group.key}`}>
+                      {group.title}
                     </a>
-                    <span class="toc-leader" aria-hidden="true"></span>
-                    {ch.dateStr && <span class="toc-date">{ch.dateStr}</span>}
-                  </div>
-                  {ch.sections.length > 0 && (
-                    <ol class="toc-sublist">
-                      {ch.sections.map((sec) => (
-                        <li>
-                          <a href={`${notesHref}#${sec.id}`}>
-                            <span class="toc-subnum">{sec.label}</span>
-                            {sec.text}
-                          </a>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </li>
-              ))}
-            </ol>
+                  </h3>
+                )}
+                <ol class="toc-list">
+                  {group.items.map((ch) => (
+                    <li class="toc-chapter">
+                      <div class="toc-chapter-row">
+                        <span class="toc-chapter-num">{ch.num}.</span>
+                        <a class="toc-chapter-link" href={`${notesHref}#${ch.slug}`}>
+                          {ch.entry.data.title}
+                        </a>
+                        <span class="toc-leader" aria-hidden="true"></span>
+                        {ch.dateStr && <span class="toc-date">{ch.dateStr}</span>}
+                      </div>
+                      {ch.sections.length > 0 && (
+                        <ol class="toc-sublist">
+                          {ch.sections.map((sec) => (
+                            <li>
+                              <a href={`${notesHref}#${sec.id}`}>
+                                <span class="toc-subnum">{sec.label}</span>
+                                {sec.text}
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))
           ) : (
             <p class="empty-state">{t.emptyHome}</p>
           )}

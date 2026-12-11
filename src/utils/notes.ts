@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import { resolvePartMeta, toRoman } from '../data/parts';
 
 export type Lang = 'en' | 'ru';
 
@@ -33,6 +34,68 @@ export function getLangNotes(
       const diff = noteOrder(a) - noteOrder(b);
       return diff !== 0 ? diff : chapterSlug(a.id).localeCompare(chapterSlug(b.id));
     });
+}
+
+export interface ChapterGroup<T> {
+  key: string;
+  roman: string | null;
+  title: string | null;
+  items: T[];
+}
+
+export function groupChaptersByPart<T extends { entry: CollectionEntry<'notes'> }>(
+  chapters: T[],
+  lang: Lang
+): { hasParts: boolean; groups: ChapterGroup<T>[] } {
+  const hasAnyPart = chapters.some((c) => Boolean(c.entry.data.part || c.entry.data.section));
+
+  if (!hasAnyPart) {
+    return {
+      hasParts: false,
+      groups: chapters.length > 0 ? [{ key: 'all', roman: null, title: null, items: chapters }] : [],
+    };
+  }
+
+  const map = new Map<
+    string,
+    { key: string; title: string; sortIndex: number; firstSeen: number; items: T[] }
+  >();
+
+  chapters.forEach((ch, idx) => {
+    const raw = ch.entry.data.part || ch.entry.data.section;
+    const meta = resolvePartMeta(raw, lang) ?? {
+      key: 'other',
+      title: lang === 'ru' ? 'Прочее' : 'Other',
+      sortIndex: 9999,
+    };
+
+    const existing = map.get(meta.key);
+    if (existing) {
+      existing.items.push(ch);
+    } else {
+      map.set(meta.key, {
+        key: meta.key,
+        title: meta.title,
+        sortIndex: meta.sortIndex,
+        firstSeen: idx,
+        items: [ch],
+      });
+    }
+  });
+
+  const ordered = [...map.values()].sort((a, b) =>
+    a.sortIndex !== b.sortIndex ? a.sortIndex - b.sortIndex : a.firstSeen - b.firstSeen
+  );
+
+  return {
+    hasParts: true,
+    groups: ordered.map((g, i) => ({
+      key: g.key,
+      roman: toRoman(i + 1),
+      title: g.title,
+      items: g.items,
+    })),
+  };
 }
 
 export function formatDate(date: Date | undefined, lang: Lang): string | null {

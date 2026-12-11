@@ -3,7 +3,14 @@ import { getCollection, render } from 'astro:content';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { AUTHOR_GITHUB_URL, REPO_URL, UI } from '../data/i18n';
-import { chapterSlug, formatDate, getLangNotes, noteOrder, withBase, type Lang } from '../utils/notes';
+import {
+  chapterSlug,
+  formatDate,
+  getLangNotes,
+  groupChaptersByPart,
+  withBase,
+  type Lang,
+} from '../utils/notes';
 
 interface Props {
   lang: Lang;
@@ -14,30 +21,42 @@ const t = UI[lang];
 const allEntries = await getCollection('notes');
 const langNotes = getLangNotes(allEntries, lang);
 
-const chapters = await Promise.all(
-  langNotes.map(async (entry, idx) => {
+const rendered = await Promise.all(
+  langNotes.map(async (entry) => {
     const { Content, headings } = await render(entry);
     const slug = chapterSlug(entry.id);
-    const num = noteOrder(entry) < 9999 ? noteOrder(entry) : idx + 1;
-    const sections = headings
-      .filter((h) => h.depth === 2)
-      .map((h, sIdx) => ({
-        id: h.slug,
-        text: h.text,
-        label: `${num}.${sIdx + 1}`,
-      }));
-
     return {
       entry,
       slug,
       Content,
-      num,
       dateStr: formatDate(entry.data.date, lang),
-      sections,
+      rawH2s: headings.filter((h) => h.depth === 2),
       editUrl: `${REPO_URL}/blob/main/notes/${lang}/${slug}.md`,
     };
   })
 );
+
+const { hasParts, groups: rawGroups } = groupChaptersByPart(rendered, lang);
+
+let runningNum = 0;
+const groups = rawGroups.map((group) => ({
+  ...group,
+  items: group.items.map((item) => {
+    runningNum += 1;
+    const num = runningNum;
+    return {
+      ...item,
+      num,
+      sections: item.rawH2s.map((h, sIdx) => ({
+        id: h.slug,
+        text: h.text,
+        label: `${num}.${sIdx + 1}`,
+      })),
+    };
+  }),
+}));
+
+const totalChapters = runningNum;
 
 const latestDate = langNotes
   .map((n) => n.data.date)
@@ -89,18 +108,27 @@ const notesRuHref = withBase('/ru/notes/');
             </span>
           </div>
         </div>
-        {chapters.length > 0 && (
+        {totalChapters > 0 && (
           <details class="mobile-drawer">
-            <summary>{t.chaptersDrawer(chapters.length)}</summary>
-            <ol class="mobile-drawer-list">
-              {chapters.map((ch) => (
-                <li>
-                  <a href={`#${ch.slug}`}>
-                    {ch.num}. {ch.entry.data.title}
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <summary>{t.chaptersDrawer(totalChapters)}</summary>
+            {groups.map((group) => (
+              <div class="mobile-drawer-part">
+                {hasParts && group.roman && group.title && (
+                  <p class="mobile-drawer-part-title">
+                    {group.roman}. {group.title}
+                  </p>
+                )}
+                <ol class="mobile-drawer-list">
+                  {group.items.map((ch) => (
+                    <li>
+                      <a href={`#${ch.slug}`}>
+                        {ch.num}. {ch.entry.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </details>
         )}
       </header>
@@ -128,36 +156,45 @@ const notesRuHref = withBase('/ru/notes/');
 
         <nav class="rail-nav" aria-label={t.contentsHeading}>
           <p class="rail-heading">{t.contentsHeading}</p>
-          {chapters.length > 0 ? (
-            <ol class="rail-chapters">
-              {chapters.map((ch) => (
-                <li class="rail-chapter-item">
-                  <a
-                    class="rail-chapter-link"
-                    href={`#${ch.slug}`}
-                    data-nav-chapter={ch.slug}
-                  >
-                    <span class="rail-ch-num">{ch.num}.</span>
-                    <span>{ch.entry.data.title}</span>
+          {totalChapters > 0 ? (
+            groups.map((group) => (
+              <div class="rail-part">
+                {hasParts && group.roman && group.title && (
+                  <a class="rail-part-link" href={`#part-${group.key}`}>
+                    {group.roman}. {group.title}
                   </a>
-                  {ch.sections.length > 0 && (
-                    <ol class="rail-sections">
-                      {ch.sections.map((sec) => (
-                        <li>
-                          <a
-                            class="rail-sec-link"
-                            href={`#${sec.id}`}
-                            data-nav-section={sec.id}
-                          >
-                            {sec.label} {sec.text}
-                          </a>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </li>
-              ))}
-            </ol>
+                )}
+                <ol class="rail-chapters">
+                  {group.items.map((ch) => (
+                    <li class="rail-chapter-item">
+                      <a
+                        class="rail-chapter-link"
+                        href={`#${ch.slug}`}
+                        data-nav-chapter={ch.slug}
+                      >
+                        <span class="rail-ch-num">{ch.num}.</span>
+                        <span>{ch.entry.data.title}</span>
+                      </a>
+                      {ch.sections.length > 0 && (
+                        <ol class="rail-sections">
+                          {ch.sections.map((sec) => (
+                            <li>
+                              <a
+                                class="rail-sec-link"
+                                href={`#${sec.id}`}
+                                data-nav-section={sec.id}
+                              >
+                                {sec.label} {sec.text}
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))
           ) : (
             <p class="rail-empty">{t.emptyRail}</p>
           )}
@@ -179,44 +216,58 @@ const notesRuHref = withBase('/ru/notes/');
           </div>
           <p class="notes-lead">
             {t.notesLead}
-            {chapters.length > 0 && (
+            {totalChapters > 0 && (
               <span class="notes-lead-meta">
-                {' '}{t.chaptersWord(chapters.length)}{latestDateStr ? `, ${t.updated(latestDateStr).toLowerCase()}` : ''}.
+                {' '}{t.chaptersWord(totalChapters)}{latestDateStr ? `, ${t.updated(latestDateStr).toLowerCase()}` : ''}.
               </span>
             )}
           </p>
         </header>
 
-        {chapters.length > 0 ? (
-          chapters.map((ch) => (
-            <article class="chapter" id={ch.slug} data-chapter-num={ch.num}>
-              <header class="chapter-header">
-                <div class="chapter-kicker-row">
-                  <a class="chapter-label" href={`#${ch.slug}`}>
-                    {t.chapterLabel(ch.num)}
-                  </a>
-                  <div class="chapter-links">
-                    {ch.dateStr && <span>{ch.dateStr}</span>}
-                    <a
-                      class="chapter-edit-link"
-                      href={ch.editUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      notes/{lang}/{ch.slug}.md
-                    </a>
-                  </div>
-                </div>
-                <h2 class="chapter-title">{ch.entry.data.title}</h2>
-                {ch.entry.data.summary && (
-                  <p class="chapter-summary">{ch.entry.data.summary}</p>
-                )}
-              </header>
+        {totalChapters > 0 ? (
+          groups.map((group) => (
+            <section
+              class:list={['part-section', hasParts && 'part-section--grouped']}
+              id={hasParts ? `part-${group.key}` : undefined}
+            >
+              {hasParts && group.roman && group.title && (
+                <header class="part-divider">
+                  <span class="part-divider-num">{t.partLabel(group.roman)}</span>
+                  <h2 class="part-divider-title">{group.title}</h2>
+                </header>
+              )}
 
-              <div class="chapter-body">
-                <ch.Content />
-              </div>
-            </article>
+              {group.items.map((ch) => (
+                <article class="chapter" id={ch.slug} data-chapter-num={ch.num}>
+                  <header class="chapter-header">
+                    <div class="chapter-kicker-row">
+                      <a class="chapter-label" href={`#${ch.slug}`}>
+                        {t.chapterLabel(ch.num)}
+                      </a>
+                      <div class="chapter-links">
+                        {ch.dateStr && <span>{ch.dateStr}</span>}
+                        <a
+                          class="chapter-edit-link"
+                          href={ch.editUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          notes/{lang}/{ch.slug}.md
+                        </a>
+                      </div>
+                    </div>
+                    <h2 class="chapter-title">{ch.entry.data.title}</h2>
+                    {ch.entry.data.summary && (
+                      <p class="chapter-summary">{ch.entry.data.summary}</p>
+                    )}
+                  </header>
+
+                  <div class="chapter-body">
+                    <ch.Content />
+                  </div>
+                </article>
+              ))}
+            </section>
           ))
         ) : (
           <p class="empty-state">{t.emptyNotes}</p>

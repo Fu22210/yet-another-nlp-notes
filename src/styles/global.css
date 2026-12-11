@@ -842,6 +842,96 @@ summary:focus-visible {
   }
 }
 
+.toc-part + .toc-part {
+  margin-top: 32px;
+}
+
+.toc-part-heading {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.toc-part-roman {
+  color: var(--burgundy);
+  font-weight: 600;
+}
+
+.toc-part-title {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.toc-part-title:hover {
+  color: var(--burgundy);
+  text-decoration: underline;
+}
+
+.rail-part + .rail-part {
+  margin-top: 22px;
+}
+
+.rail-part-link {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.rail-part-link:hover {
+  color: var(--burgundy);
+  text-decoration: underline;
+}
+
+.mobile-drawer-part + .mobile-drawer-part {
+  margin-top: 12px;
+}
+
+.mobile-drawer-part-title {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--burgundy);
+}
+
+.part-section + .part-section {
+  margin-top: 88px;
+}
+
+.part-divider {
+  scroll-margin-top: 28px;
+  padding: 20px 0 18px;
+  border-top: 1.5px solid var(--rule-strong);
+  margin-bottom: 28px;
+}
+
+.part-divider-num {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--burgundy);
+  margin-bottom: 4px;
+}
+
+.part-divider-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.part-section--grouped .part-divider + .chapter {
+  border-top: 0;
+  padding-top: 0;
+}
+
 /* ==========================================================================
    Chapters: Dignified University-Press Openers (No Giant 01 / Bar Cliché)
    ========================================================================== */
