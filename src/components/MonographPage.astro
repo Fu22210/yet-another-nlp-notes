@@ -88,18 +88,20 @@ const ruHref = withBase('/ru/');
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </div>
-        <details class="mobile-drawer">
-          <summary>{t.chaptersDrawer(chapters.length)}</summary>
-          <ol class="mobile-drawer-list">
-            {chapters.map((ch) => (
-              <li>
-                <a href={`#${ch.slug}`}>
-                  {ch.num}. {ch.entry.data.title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </details>
+        {chapters.length > 0 && (
+          <details class="mobile-drawer">
+            <summary>{t.chaptersDrawer(chapters.length)}</summary>
+            <ol class="mobile-drawer-list">
+              {chapters.map((ch) => (
+                <li>
+                  <a href={`#${ch.slug}`}>
+                    {ch.num}. {ch.entry.data.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
       </header>
 
       <aside class="rail" aria-label={t.contents}>
@@ -125,35 +127,39 @@ const ruHref = withBase('/ru/');
 
         <nav class="rail-nav" aria-label={t.contents}>
           <p class="rail-heading">{t.contents}</p>
-          <ol class="rail-chapters">
-            {chapters.map((ch) => (
-              <li class="rail-chapter-item">
-                <a
-                  class="rail-chapter-link"
-                  href={`#${ch.slug}`}
-                  data-nav-chapter={ch.slug}
-                >
-                  <span class="rail-ch-num">{ch.num}.</span>
-                  <span>{ch.entry.data.title}</span>
-                </a>
-                {ch.sections.length > 0 && (
-                  <ol class="rail-sections">
-                    {ch.sections.map((sec) => (
-                      <li>
-                        <a
-                          class="rail-sec-link"
-                          href={`#${sec.id}`}
-                          data-nav-section={sec.id}
-                        >
-                          {sec.label} {sec.text}
-                        </a>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </li>
-            ))}
-          </ol>
+          {chapters.length > 0 ? (
+            <ol class="rail-chapters">
+              {chapters.map((ch) => (
+                <li class="rail-chapter-item">
+                  <a
+                    class="rail-chapter-link"
+                    href={`#${ch.slug}`}
+                    data-nav-chapter={ch.slug}
+                  >
+                    <span class="rail-ch-num">{ch.num}.</span>
+                    <span>{ch.entry.data.title}</span>
+                  </a>
+                  {ch.sections.length > 0 && (
+                    <ol class="rail-sections">
+                      {ch.sections.map((sec) => (
+                        <li>
+                          <a
+                            class="rail-sec-link"
+                            href={`#${sec.id}`}
+                            data-nav-section={sec.id}
+                          >
+                            {sec.label} {sec.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="rail-empty">{t.emptyRail}</p>
+          )}
         </nav>
 
         <div class="rail-footer">
@@ -199,32 +205,36 @@ const ruHref = withBase('/ru/');
 
         <section class="book-toc" id="contents" aria-label={t.contents}>
           <h2 class="book-toc-heading">{t.contents}</h2>
-          <ol class="toc-list">
-            {chapters.map((ch) => (
-              <li class="toc-chapter">
-                <div class="toc-chapter-row">
-                  <span class="toc-chapter-num">{ch.num}.</span>
-                  <a class="toc-chapter-link" href={`#${ch.slug}`}>
-                    {ch.entry.data.title}
-                  </a>
-                  <span class="toc-leader" aria-hidden="true"></span>
-                  {ch.dateStr && <span class="toc-date">{ch.dateStr}</span>}
-                </div>
-                {ch.sections.length > 0 && (
-                  <ol class="toc-sublist">
-                    {ch.sections.map((sec) => (
-                      <li>
-                        <a href={`#${sec.id}`}>
-                          <span class="toc-subnum">{sec.label}</span>
-                          {sec.text}
-                        </a>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </li>
-            ))}
-          </ol>
+          {chapters.length > 0 ? (
+            <ol class="toc-list">
+              {chapters.map((ch) => (
+                <li class="toc-chapter">
+                  <div class="toc-chapter-row">
+                    <span class="toc-chapter-num">{ch.num}.</span>
+                    <a class="toc-chapter-link" href={`#${ch.slug}`}>
+                      {ch.entry.data.title}
+                    </a>
+                    <span class="toc-leader" aria-hidden="true"></span>
+                    {ch.dateStr && <span class="toc-date">{ch.dateStr}</span>}
+                  </div>
+                  {ch.sections.length > 0 && (
+                    <ol class="toc-sublist">
+                      {ch.sections.map((sec) => (
+                        <li>
+                          <a href={`#${sec.id}`}>
+                            <span class="toc-subnum">{sec.label}</span>
+                            {sec.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="empty-state">{t.emptyBody}</p>
+          )}
         </section>
 
         {chapters.map((ch) => (

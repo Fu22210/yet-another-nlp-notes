@@ -275,6 +275,21 @@ summary:focus-visible {
   color: var(--ink-muted);
 }
 
+.rail-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.empty-state {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
 .rail-chapters {
   list-style: none;
   margin: 0;

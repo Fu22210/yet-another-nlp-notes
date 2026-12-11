@@ -31,6 +31,8 @@ export const UI: Record<
     voitaLabel: string;
     introEnding: string;
     footerTitle: string;
+    emptyRail: string;
+    emptyBody: string;
   }
 > = {
   en: {
@@ -58,6 +60,8 @@ export const UI: Record<
     voitaLabel: "Lena Voita's NLP Course",
     introEnding: ', and papers and topics I find interesting along the way.',
     footerTitle: 'Yet Another NLP Notes',
+    emptyRail: 'No chapters yet',
+    emptyBody: 'No chapters yet. Create the first one in notes/en/ with ./note new "Title".',
   },
   ru: {
     htmlLang: 'ru',
@@ -90,5 +94,7 @@ export const UI: Record<
     voitaLabel: 'учебнике Лены Войты по NLP',
     introEnding: ', а также на статьях и темах, которые показались мне интересными.',
     footerTitle: 'Ещё один конспект по NLP',
+    emptyRail: 'Глав пока нет',
+    emptyBody: 'Глав пока нет. Создайте первую в notes/ru/ командой ./note new "Название" --lang ru.',
   },
 };
