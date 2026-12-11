@@ -207,6 +207,43 @@ summary:focus-visible {
   }
 }
 
+.rail-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.lang-current {
+  font-weight: 600;
+  color: var(--burgundy);
+  border-bottom: 1.5px solid var(--burgundy);
+  padding-bottom: 1px;
+}
+
+.lang-link {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.lang-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.lang-sep {
+  color: #c5bfc1;
+}
+
 .rail-title {
   font-size: 0.95rem;
   font-weight: 600;

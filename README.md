@@ -1,8 +1,9 @@
 # Yet Another NLP Notes
 
-Personal study notes on Natural Language Processing, compiled into a single continuous page from standalone Markdown chapters in [`notes/`](./notes).
+Bilingual (EN / RU) personal study notes on Natural Language Processing, compiled into a single continuous page per language from standalone Markdown chapters in [`notes/en/`](./notes/en) and [`notes/ru/`](./notes/ru).
 
-**Site:** https://fu22210.github.io/yet-another-nlp-notes/
+- **English:** https://fu22210.github.io/yet-another-nlp-notes/
+- **Русский:** https://fu22210.github.io/yet-another-nlp-notes/ru/
 
 ## Sources & Inspiration
 
@@ -14,13 +15,15 @@ These notes are based on:
 
 ## Writing & Publishing
 
-Every file in `notes/` (`01-...md`, `02-...md`, ...) becomes a numbered chapter on the main page with its own anchor (`#01-tokenization`) and table-of-contents entries.
+Every file in `notes/en/` and `notes/ru/` (`01-...md`, `02-...md`, ...) becomes a numbered chapter on that language's page with its own anchor (`#01-tokenization`). Keeping matching filenames across `en/` and `ru/` lets the `EN / RU` switcher preserve your exact chapter position.
 
 ```bash
-# 1. Create the next numbered chapter in notes/
-./note new "Transformers and RoPE"
+# 1. Create the next numbered chapter
+./note new "Transformers and RoPE"             # creates notes/en/03-transformers-and-rope.md
+./note new "Трансформеры и RoPE" --lang ru     # creates notes/ru/03-transformery-i-rope.md
+./note new "Transformers and RoPE" --both      # creates matching stubs in notes/en/ and notes/ru/
 
-# 2. Live preview while writing (http://localhost:4321/yet-another-nlp-notes/)
+# 2. Live preview while writing
 ./note dev
 
 # 3. Verify build, commit, and push to GitHub Pages

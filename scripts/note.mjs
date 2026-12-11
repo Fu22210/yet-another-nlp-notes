@@ -8,10 +8,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOTES_DIR = path.join(ROOT, 'notes');
 const LIVE_URL = 'https://fu22210.github.io/yet-another-nlp-notes/';
 
+const CYR_MAP = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z',
+  и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
+  с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch',
+  ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
+};
+
 function slugify(text) {
   return text
     .toLowerCase()
     .trim()
+    .replace(/[а-яё]/g, (ch) => CYR_MAP[ch] ?? ch)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
@@ -20,19 +28,22 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function getNotes() {
-  if (!fs.existsSync(NOTES_DIR)) return [];
+function getNotes(lang) {
+  const dir = path.join(NOTES_DIR, lang);
+  if (!fs.existsSync(dir)) return [];
   return fs
-    .readdirSync(NOTES_DIR)
+    .readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
     .sort();
 }
 
-function nextOrderNumber(files) {
+function nextOrderNumber(langs) {
   let max = 0;
-  for (const f of files) {
-    const m = f.match(/^(\d+)-/);
-    if (m) max = Math.max(max, Number.parseInt(m[1], 10));
+  for (const lang of langs) {
+    for (const f of getNotes(lang)) {
+      const m = f.match(/^(\d+)-/);
+      if (m) max = Math.max(max, Number.parseInt(m[1], 10));
+    }
   }
   return max + 1;
 }
@@ -45,12 +56,47 @@ function parseFrontmatterTitle(filePath) {
   return titleLine ? titleLine[1].trim().replace(/^["']|["']$/g, '') : path.basename(filePath, '.md');
 }
 
+function createChapterFile(lang, filename, title) {
+  const dir = path.join(NOTES_DIR, lang);
+  fs.mkdirSync(dir, { recursive: true });
+  const filePath = path.join(dir, filename);
+  if (fs.existsSync(filePath)) {
+    console.error(`File already exists: notes/${lang}/${filename}`);
+    process.exit(1);
+  }
+  const heading = lang === 'ru' ? '## Обзор' : '## Overview';
+  const content = [
+    '---',
+    `title: ${title}`,
+    `date: ${todayISO()}`,
+    'summary: ""',
+    '---',
+    '',
+    heading,
+    '',
+    '',
+  ].join('\n');
+  fs.writeFileSync(filePath, content, 'utf8');
+  return filePath;
+}
+
 function cmdNew(args) {
+  let lang = 'en';
+  let both = false;
   let openEditor = false;
   const titleParts = [];
 
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--open' || args[i] === '-o') {
+    if (args[i] === '--lang' || args[i] === '-l') {
+      const val = (args[++i] || '').toLowerCase();
+      if (val !== 'en' && val !== 'ru') {
+        console.error('Language must be "en" or "ru".');
+        process.exit(1);
+      }
+      lang = val;
+    } else if (args[i] === '--both' || args[i] === '-b') {
+      both = true;
+    } else if (args[i] === '--open' || args[i] === '-o') {
       openEditor = true;
     } else {
       titleParts.push(args[i]);
@@ -59,53 +105,42 @@ function cmdNew(args) {
 
   const title = titleParts.join(' ').trim();
   if (!title) {
-    console.error('Usage: ./note new "Chapter Title" [--open]');
+    console.error('Usage: ./note new "Chapter Title" [--lang en|ru | --both] [--open]');
     process.exit(1);
   }
 
-  fs.mkdirSync(NOTES_DIR, { recursive: true });
-  const files = getNotes();
-  const num = String(nextOrderNumber(files)).padStart(2, '0');
+  const targetLangs = both ? ['en', 'ru'] : [lang];
+  const num = String(nextOrderNumber(both ? ['en', 'ru'] : [lang])).padStart(2, '0');
   const slug = slugify(title) || 'chapter';
   const filename = `${num}-${slug}.md`;
-  const filePath = path.join(NOTES_DIR, filename);
 
-  if (fs.existsSync(filePath)) {
-    console.error(`File already exists: notes/${filename}`);
-    process.exit(1);
+  const created = [];
+  for (const l of targetLangs) {
+    const filePath = createChapterFile(l, filename, title);
+    created.push(filePath);
+    const urlPath = l === 'ru' ? 'ru/' : '';
+    console.log(`Created notes/${l}/${filename}`);
+    console.log(`Anchor: http://localhost:4321/yet-another-nlp-notes/${urlPath}#${num}-${slug}`);
   }
 
-  const content = [
-    '---',
-    `title: ${title}`,
-    `date: ${todayISO()}`,
-    'summary: ""',
-    '---',
-    '',
-    '## Overview',
-    '',
-    '',
-  ].join('\n');
-
-  fs.writeFileSync(filePath, content, 'utf8');
-  console.log(`Created notes/${filename}`);
-  console.log(`Anchor: http://localhost:4321/yet-another-nlp-notes/#${num}-${slug}`);
-
-  if (openEditor) {
+  if (openEditor && created.length > 0) {
     const editor = process.env.EDITOR || 'open';
-    spawnSync(editor, [filePath], { stdio: 'inherit' });
+    spawnSync(editor, created, { stdio: 'inherit' });
   }
 }
 
 function cmdList() {
-  const files = getNotes();
-  if (files.length === 0) {
-    console.log('No chapters yet. Create one with: ./note new "Title"');
-    return;
-  }
-  for (const f of files) {
-    const title = parseFrontmatterTitle(path.join(NOTES_DIR, f));
-    console.log(`  notes/${f.padEnd(34)} ${title}`);
+  for (const lang of ['en', 'ru']) {
+    const files = getNotes(lang);
+    console.log(`${lang.toUpperCase()} (${files.length}):`);
+    if (files.length === 0) {
+      console.log('  (empty)');
+      continue;
+    }
+    for (const f of files) {
+      const title = parseFrontmatterTitle(path.join(NOTES_DIR, lang, f));
+      console.log(`  notes/${lang}/${f.padEnd(28)} ${title}`);
+    }
   }
 }
 
@@ -120,14 +155,14 @@ function buildAutoMessage(statusLines) {
 
   if (noteChanges.length === 1) {
     const { code, file } = noteChanges[0];
-    const slug = path.basename(file, '.md');
+    const rel = file.replace(/^notes\//, '').replace(/\.md$/, '');
     const verb = code === '??' || code.includes('A') ? 'add' : 'update';
-    return `notes: ${verb} ${slug}`;
+    return `notes: ${verb} ${rel}`;
   }
   if (noteChanges.length > 1) {
-    const slugs = noteChanges.map((n) => path.basename(n.file, '.md')).slice(0, 3);
+    const rels = noteChanges.map((n) => n.file.replace(/^notes\//, '').replace(/\.md$/, '')).slice(0, 3);
     const suffix = noteChanges.length > 3 ? ` (+${noteChanges.length - 3} more)` : '';
-    return `notes: update ${slugs.join(', ')}${suffix}`;
+    return `notes: update ${rels.join(', ')}${suffix}`;
   }
   return 'chore: update site';
 }
@@ -173,10 +208,10 @@ function showHelp() {
   console.log(`Usage: ./note <command> [args]
 
 Commands:
-  new "Title" [--open]              Create next numbered chapter in notes/
-  dev                               Start live preview (http://localhost:4321/yet-another-nlp-notes/)
-  list                              List all chapters
-  push ["commit message"] [--dry-run] Verify build, commit all changes, and push
+  new "Title" [--lang en|ru | --both] [--open]  Create next numbered chapter
+  dev                                           Start live preview (http://localhost:4321/yet-another-nlp-notes/)
+  list                                          List EN and RU chapters
+  push ["commit message"] [--dry-run]           Verify build, commit all changes, and push
 `);
 }
 

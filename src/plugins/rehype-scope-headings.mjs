@@ -1,6 +1,13 @@
 import path from 'node:path';
 import { visit } from 'unist-util-visit';
 
+const CYR_MAP = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z',
+  и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
+  с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch',
+  ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
+};
+
 function getText(node) {
   if (!node) return '';
   if (node.type === 'text') return node.value || '';
@@ -8,10 +15,15 @@ function getText(node) {
   return '';
 }
 
-function slugify(text) {
-  return text
+function translit(str) {
+  return str
     .normalize('NFKD')
     .toLowerCase()
+    .replace(/[а-яё]/g, (ch) => CYR_MAP[ch] ?? ch);
+}
+
+function slugify(text) {
+  return translit(text)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'section';
 }
@@ -19,12 +31,7 @@ function slugify(text) {
 export default function rehypeScopeHeadings() {
   return (tree, file) => {
     const filePath = file?.path || file?.history?.[0];
-    const fmTitle = file?.data?.astro?.frontmatter?.title;
-    const chapterSlug = filePath
-      ? path.basename(filePath, path.extname(filePath))
-      : fmTitle
-        ? slugify(String(fmTitle)).split('-').slice(0, 3).join('-')
-        : '';
+    const chapterSlug = filePath ? path.basename(filePath, path.extname(filePath)) : '';
     const seen = new Map();
 
     visit(tree, 'element', (node) => {
