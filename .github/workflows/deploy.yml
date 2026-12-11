@@ -1,4 +1,4 @@
-name: Deploy ML Notes to GitHub Pages
+name: Deploy NLP Notes to GitHub Pages
 
 on:
   push:

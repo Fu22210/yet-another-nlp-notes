@@ -1,42 +1,38 @@
 # NLP Notes
 
-Personal study notes for Natural Language Processing, hosted on GitHub Pages.
+Single-page Natural Language Processing lecture notes compiled from modular Markdown chapters in [`notes/`](./notes).
 
-**Site:** https://fu22210.github.io/ml-notes/
+**Site:** https://fu22210.github.io/nlp-notes/
 
-## Writing & Publishing Workflow
+## Writing & Publishing
 
-All notes live as plain Markdown files in [`notes/`](./notes).
+Every file in `notes/` (`01-...md`, `02-...md`, ...) automatically becomes a numbered chapter on the full page, with its own anchor (`#01-tokenization`) and table-of-contents entries.
 
 ```bash
-# 1. Create a new numbered note (adds frontmatter automatically)
-./note new "Tokenization and BPE"
+# 1. Create the next numbered chapter in notes/
+./note new "Transformers and RoPE"
 
-# Optional: group notes under a section heading on the home page
-./note new "Tokenization and BPE" --section "Foundations"
-
-# 2. Live preview while writing (http://localhost:4321/ml-notes/)
+# 2. Live preview while writing (http://localhost:4321/nlp-notes/)
 ./note dev
 
 # 3. Verify build, commit, and push to GitHub Pages
 ./note push
 # or with a custom commit message:
-./note push "add BPE derivation"
+./note push "add RoPE derivation"
 ```
 
-You can also use `npm run new -- "Title"`, `npm run dev`, `npm run list`, and `npm run push`.
-
-## Markdown & Math
+## Formatting
 
 - Inline math: `$q^T k / \sqrt{d_k}$`
-- Display math: `$$ ... $$` (rendered at build time with KaTeX)
-- Images: drop files into `public/img/` and link as `![caption](/img/diagram.png)`
-- Minimal frontmatter (only `title` is required; `order` is inferred from the filename prefix):
+- Display math: `$$ ... $$` (build-time KaTeX)
+- Cross-chapter links: `[Tokenization](#01-tokenization)`
+- Images: place files in `public/img/` and embed with `![caption](/img/fig.png)`
+- Minimal frontmatter (`title` is the only required field):
 
 ```markdown
 ---
-title: Tokenization and BPE
+title: Transformers and RoPE
 date: 2026-12-11
-summary: Short one-line description for the table of contents.
+summary: Short one-line description.
 ---
 ```

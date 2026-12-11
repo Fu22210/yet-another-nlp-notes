@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOTES_DIR = path.join(ROOT, 'notes');
+const LIVE_URL = 'https://fu22210.github.io/nlp-notes/';
 
 function slugify(text) {
   return text
@@ -45,14 +46,11 @@ function parseFrontmatterTitle(filePath) {
 }
 
 function cmdNew(args) {
-  let section = '';
   let openEditor = false;
   const titleParts = [];
 
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--section' || args[i] === '-s') {
-      section = args[++i] || '';
-    } else if (args[i] === '--open' || args[i] === '-o') {
+    if (args[i] === '--open' || args[i] === '-o') {
       openEditor = true;
     } else {
       titleParts.push(args[i]);
@@ -61,14 +59,14 @@ function cmdNew(args) {
 
   const title = titleParts.join(' ').trim();
   if (!title) {
-    console.error('Usage: ./note new "Lecture Title" [--section "Transformers"] [--open]');
+    console.error('Usage: ./note new "Chapter Title" [--open]');
     process.exit(1);
   }
 
   fs.mkdirSync(NOTES_DIR, { recursive: true });
   const files = getNotes();
   const num = String(nextOrderNumber(files)).padStart(2, '0');
-  const slug = slugify(title) || 'note';
+  const slug = slugify(title) || 'chapter';
   const filename = `${num}-${slug}.md`;
   const filePath = path.join(NOTES_DIR, filename);
 
@@ -77,13 +75,21 @@ function cmdNew(args) {
     process.exit(1);
   }
 
-  const fmLines = ['---', `title: ${title}`, `date: ${todayISO()}`];
-  if (section) fmLines.push(`section: ${section}`);
-  fmLines.push('summary: ""', '---', '', '## Overview', '', '', '');
+  const content = [
+    '---',
+    `title: ${title}`,
+    `date: ${todayISO()}`,
+    'summary: ""',
+    '---',
+    '',
+    '## Overview',
+    '',
+    '',
+  ].join('\n');
 
-  fs.writeFileSync(filePath, fmLines.join('\n'), 'utf8');
+  fs.writeFileSync(filePath, content, 'utf8');
   console.log(`Created notes/${filename}`);
-  console.log(`Preview: http://localhost:4321/ml-notes/${num}-${slug}/`);
+  console.log(`Anchor: http://localhost:4321/nlp-notes/#${num}-${slug}`);
 
   if (openEditor) {
     const editor = process.env.EDITOR || 'open';
@@ -94,7 +100,7 @@ function cmdNew(args) {
 function cmdList() {
   const files = getNotes();
   if (files.length === 0) {
-    console.log('No notes yet. Create one with: ./note new "Title"');
+    console.log('No chapters yet. Create one with: ./note new "Title"');
     return;
   }
   for (const f of files) {
@@ -160,17 +166,17 @@ function cmdPush(args) {
   const push = spawnSync('git', ['push', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' });
   if (push.status !== 0) process.exit(push.status ?? 1);
 
-  console.log('\nPushed. Site will update in ~25s at https://fu22210.github.io/ml-notes/');
+  console.log(`\nPushed. Site will update in ~25s at ${LIVE_URL}`);
 }
 
 function showHelp() {
   console.log(`Usage: ./note <command> [args]
 
 Commands:
-  new "Title" [--section "Name"] [--open]   Create next numbered note in notes/
-  dev                                       Start local preview with live reload
-  list                                      List all notes
-  push ["commit message"] [--dry-run]       Verify build, commit all changes, and push
+  new "Title" [--open]              Create next numbered chapter in notes/
+  dev                               Start live preview (http://localhost:4321/nlp-notes/)
+  list                              List all chapters
+  push ["commit message"] [--dry-run] Verify build, commit all changes, and push
 `);
 }
 
