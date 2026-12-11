@@ -1,32 +1,26 @@
 ---
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
-import { COURSE_ORDER, COURSES, type CourseKey } from '../data/courses';
+import { PART_ORDER, PARTS, type PartKey } from '../data/parts';
 import { withBase } from '../utils/url';
 
 interface Props {
   title: string;
   description?: string;
   compactBanner?: boolean;
-  activeSection?: 'home' | CourseKey;
+  activeSection?: 'home' | PartKey;
   showProgress?: boolean;
 }
 
 const {
   title,
-  description = 'Конспекты по матричному анализу, NLP и компьютерному зрению.',
+  description = 'Рабочий конспект курса по NLP: токенизация, языковые модели, attention, трансформеры и LLM.',
   compactBanner = false,
   activeSection = 'home',
   showProgress = false,
 } = Astro.props;
 
 const repoUrl = 'https://github.com/Fu22210/ml-notes';
-
-const dotColors: Record<CourseKey, string> = {
-  matrices: '#5eead4',
-  nlp: '#f4a27e',
-  cv: '#93c5fd',
-};
 ---
 
 <!doctype html>
@@ -62,10 +56,10 @@ const dotColors: Record<CourseKey, string> = {
         <div class="banner-top-row">
           <div>
             <a class="banner-brand" href={withBase('/')}>
-              <h1 class="banner-title">ml-notes</h1>
+              <h1 class="banner-title">NLP · Конспект курса</h1>
             </a>
             <p class="banner-tagline">
-              Рабочие конспекты по курсам: матричный анализ, NLP и компьютерное зрение
+              От токенизации и языковых моделей до механизма внимания, трансформеров и LLM
             </p>
           </div>
           <button
@@ -85,22 +79,22 @@ const dotColors: Record<CourseKey, string> = {
           </button>
         </div>
 
-        <nav class="banner-nav" aria-label="Навигация по курсам">
+        <nav class="banner-nav" aria-label="Разделы конспекта">
           <a
             href={withBase('/')}
             class:list={['banner-btn', activeSection === 'home' && 'is-active']}
           >
-            Главная
+            Оглавление
           </a>
-          {COURSE_ORDER.map((key) => {
-            const c = COURSES[key];
+          {PART_ORDER.map((key) => {
+            const p = PARTS[key];
             return (
               <a
-                href={withBase(`/${c.key}/`)}
-                class:list={['banner-btn', activeSection === c.key && 'is-active']}
+                href={withBase(`/#part-${p.key}`)}
+                class:list={['banner-btn', activeSection === p.key && 'is-active']}
               >
-                <span class="banner-dot" style={`background:${dotColors[key]}`} aria-hidden="true" />
-                {c.shortTitle}
+                <span class="banner-dot" style={`background:${p.dotColor}`} aria-hidden="true" />
+                {p.shortTitle}
               </a>
             );
           })}
@@ -123,7 +117,7 @@ const dotColors: Record<CourseKey, string> = {
     <footer class="site-footer">
       <div class="footer-inner">
         <span>
-          <strong>ml-notes</strong> · личный учебный конспект (<a href={repoUrl} target="_blank" rel="noopener noreferrer">Fu22210/ml-notes</a>)
+          <strong>NLP · Конспект курса</strong> · (<a href={repoUrl} target="_blank" rel="noopener noreferrer">Fu22210/ml-notes</a>)
         </span>
         <span>Markdown + KaTeX · GitHub Pages</span>
       </div>

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import { COURSES, STATUS_META, type CourseKey } from '../data/courses';
+import { PARTS, STATUS_META, type PartKey } from '../data/parts';
 import { formatRuDate, withBase } from '../utils/url';
 
 interface Heading {
@@ -18,7 +18,7 @@ interface AdjacentNote {
 interface Props {
   title: string;
   summary: string;
-  course: CourseKey;
+  part: PartKey;
   order: number;
   status: 'clean' | 'wip' | 'draft';
   updated?: Date;
@@ -28,8 +28,8 @@ interface Props {
   next?: AdjacentNote | null;
 }
 
-const { title, summary, course, order, status, updated, tags, headings, prev, next } = Astro.props;
-const courseInfo = COURSES[course];
+const { title, summary, part, order, status, updated, tags, headings, prev, next } = Astro.props;
+const partInfo = PARTS[part];
 const statusInfo = STATUS_META[status];
 const formattedDate = formatRuDate(updated);
 const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
@@ -37,28 +37,28 @@ const paddedOrder = String(order).padStart(2, '0');
 ---
 
 <BaseLayout
-  title={`${title} · ${courseInfo.shortTitle} · ml-notes`}
+  title={`${title} · NLP Конспект`}
   description={summary}
   compactBanner={true}
-  activeSection={course}
+  activeSection={part}
   showProgress={true}
 >
   <div class="note-grid">
     <article
       class="note-article"
-      style={`--course-accent: ${courseInfo.accent}; --course-accent-soft: ${courseInfo.accentSoft};`}
+      style={`--course-accent: ${partInfo.accent}; --course-accent-soft: ${partInfo.accentSoft};`}
     >
       <nav class="breadcrumbs" aria-label="Хлебные крошки">
-        <a href={withBase('/')}>Главная</a>
+        <a href={withBase('/')}>Оглавление</a>
         <span aria-hidden="true">/</span>
-        <a href={withBase(`/${course}/`)}>{courseInfo.shortTitle}</a>
+        <a href={withBase(`/#part-${part}`)}>{partInfo.roman}</a>
         <span aria-hidden="true">/</span>
-        <span>Лекция {paddedOrder}</span>
+        <span>Глава {paddedOrder}</span>
       </nav>
 
       <header class="note-header">
         <div class="note-meta-row">
-          <span class="course-code">{courseInfo.code} · {paddedOrder}</span>
+          <span class="course-code">ГЛАВА {paddedOrder} · {partInfo.roman.toUpperCase()}</span>
           <span class:list={['status-badge', statusInfo.className]}>{statusInfo.label}</span>
           {formattedDate && <span class="note-date">обновлено {formattedDate}</span>}
         </div>
@@ -75,7 +75,7 @@ const paddedOrder = String(order).padStart(2, '0');
 
       {tocItems.length > 1 && (
         <details class="toc-mobile">
-          <summary>Содержание лекции</summary>
+          <summary>Содержание главы</summary>
           <ul>
             {tocItems.map((h) => (
               <li class:list={[h.depth === 3 && 'toc-item--depth-3']}>
@@ -91,11 +91,11 @@ const paddedOrder = String(order).padStart(2, '0');
       </div>
 
       {(prev || next) && (
-        <nav class="note-pager" aria-label="Навигация по лекциям курса">
+        <nav class="note-pager" aria-label="Навигация по главам">
           <div>
             {prev && (
               <a class="pager-card" href={prev.href}>
-                <span class="pager-label">← Предыдущая · {String(prev.order).padStart(2, '0')}</span>
+                <span class="pager-label">← Глава {String(prev.order).padStart(2, '0')}</span>
                 <span class="pager-title">{prev.title}</span>
               </a>
             )}
@@ -103,7 +103,7 @@ const paddedOrder = String(order).padStart(2, '0');
           <div>
             {next && (
               <a class="pager-card pager-card--next" href={next.href}>
-                <span class="pager-label">Следующая · {String(next.order).padStart(2, '0')} →</span>
+                <span class="pager-label">Глава {String(next.order).padStart(2, '0')} →</span>
                 <span class="pager-title">{next.title}</span>
               </a>
             )}
@@ -130,7 +130,6 @@ const paddedOrder = String(order).padStart(2, '0');
 
   <script is:inline>
     (() => {
-      // Copy buttons on code blocks
       document.querySelectorAll('.prose pre').forEach((pre) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -151,7 +150,6 @@ const paddedOrder = String(order).padStart(2, '0');
         pre.appendChild(btn);
       });
 
-      // Accurate TOC scroll-spy (tracks the last heading above viewport threshold)
       const links = Array.from(document.querySelectorAll('[data-toc-link]'));
       if (links.length === 0) return;
 

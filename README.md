@@ -1,38 +1,37 @@
-# ml-notes
+# NLP · Конспект курса
 
-Личный сайт-конспект по курсам **Матричный анализ**, **NLP** и **Computer Vision** на Astro + KaTeX + GitHub Pages.
+Личный сайт-конспект по курсу **NLP** на Astro + KaTeX + GitHub Pages (вдохновлён лаконичным одноколоночным форматом `ucla-labx/deeplearningbook-notes`).
 
-**Сайт:** https://fu22210.github.io/ml-notes/
+**Живой сайт:** https://fu22210.github.io/ml-notes/
 
-## Как добавить новый конспект
+## Структура конспекта
 
-1. Создай `.md` файл в нужной папке:
-   - `src/content/notes/matrices/`
-   - `src/content/notes/nlp/`
-   - `src/content/notes/cv/`
-2. Добавь frontmatter в начало файла:
+Главы лежат в `src/content/notes/nlp/` и сгруппированы по трём частям (`src/data/parts.ts`):
+- **Часть I (`foundations`):** токенизация, эмбеддинги, языковые модели, Perplexity, RNN / Seq2Seq
+- **Часть II (`transformers`):** Scaled Dot-Product / Multi-Head Attention, Pre-LN, RoPE, SwiGLU, KV-кэш
+- **Часть III (`llm`):** стратегии декодирования, SFT, LoRA, DPO / RLHF
+
+## Как добавить новую главу
+
+1. Создай `.md` файл в `src/content/notes/nlp/`, например `07-rag-and-retrieval.md`.
+2. Добавь frontmatter:
 
 ```markdown
 ---
-title: "Название лекции"
-course: nlp        # matrices | nlp | cv
-order: 3           # порядковый номер в списке курса
+title: "Название главы"
+part: llm          # foundations | transformers | llm
+order: 7           # порядковый номер главы
 status: wip        # draft | wip | clean
 updated: 2026-12-11
 summary: "Короткое описание в 1–2 предложения."
-tags: ["tag1", "tag2"]
+tags: ["rag", "retrieval"]
 ---
 ```
 
 3. Пиши обычный Markdown:
-   - Формулы: inline `$A = U\Sigma V^T$` и блочные `$$ ... $$` (рендерятся через KaTeX на этапе сборки, подчёркивания внутри формул не ломаются).
-   - Блоки-выноски:
-     ```markdown
-     > [!intuition] Заголовок
-     > Текст интуиции...
-     ```
-     Поддерживаются типы: `intuition`, `theorem`, `definition`, `proof`, `example`, `warning`, `note`.
-   - Перекрёстные ссылки между курсами: `[SVD](/matrices/01-svd-and-low-rank/)` — префикс `/ml-notes` подставляется автоматически.
+   - Формулы: inline `$P(x_t \mid x_{<t})$` и блочные `$$ ... $$` (KaTeX на этапе сборки, подчёркивания внутри формул не ломаются).
+   - Выноски: `> [!intuition]`, `> [!theorem]`, `> [!definition]`, `> [!proof]`, `> [!example]`, `> [!warning]`, `> [!note]`.
+   - Ссылки на другие главы: `[Attention](/03-scaled-dot-product-attention/)` — префикс `/ml-notes` подставляется автоматически.
 
 4. Сделай `git push` в `main` — GitHub Actions автоматически соберёт и обновит сайт на GitHub Pages.
 
@@ -43,3 +42,5 @@ npm install
 npm run dev      # http://localhost:4321/ml-notes/
 npm run build    # продакшн-сборка в dist/
 ```
+
+*(Позже, когда дойдут руки до курсов по Матрицам и CV, по этому же шаблону можно либо поднять отдельные репо, либо вернуть многокурсовую навигацию — она сохранена в первом коммите `8967ca6`.)*

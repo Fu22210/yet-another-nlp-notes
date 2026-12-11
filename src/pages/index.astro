@@ -1,37 +1,35 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { COURSE_ORDER, COURSES, STATUS_META, type CourseKey } from '../data/courses';
+import { PART_ORDER, PARTS, STATUS_META, type PartKey } from '../data/parts';
 import { noteSlug, withBase } from '../utils/url';
 
-const allNotes = await getCollection('notes');
+const allNotes = (await getCollection('notes')).sort((a, b) => a.data.order - b.data.order);
 
-const notesByCourse = COURSE_ORDER.reduce(
+const notesByPart = PART_ORDER.reduce(
   (acc, key) => {
-    acc[key] = allNotes
-      .filter((n) => n.data.course === key)
-      .sort((a, b) => a.data.order - b.data.order);
+    acc[key] = allNotes.filter((n) => n.data.part === key);
     return acc;
   },
-  {} as Record<CourseKey, typeof allNotes>
+  {} as Record<PartKey, typeof allNotes>
 );
 
-function pluralNotes(n: number): string {
+function pluralChapters(n: number): string {
   const mod10 = n % 10;
   const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return `${n} конспект`;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} конспекта`;
-  return `${n} конспектов`;
+  if (mod10 === 1 && mod100 !== 11) return `${n} глава`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} главы`;
+  return `${n} глав`;
 }
 ---
 
-<BaseLayout title="ml-notes · Конспекты по Матрицам, NLP и CV" activeSection="home">
+<BaseLayout title="NLP · Конспект курса" activeSection="home">
   <div class="container-narrow">
     <section class="intro-strip">
       <p>
-        Короткие структурированные конспекты по трём курсам: интуиция, формулы,
-        примеры на NumPy / PyTorch и перекрёстные ссылки между темами. Темы пополняются
-        по ходу семестра — сырые страницы помечены как <em>черновик</em> или <em>в работе</em>.
+        Личный рабочий конспект по курсу NLP: ключевая интуиция, формулы, схемы и короткие
+        примеры на PyTorch. Главы добавляются и дописываются по ходу курса — сырые темы
+        помечены как <em>в работе</em> или <em>черновик</em>.
       </p>
 
       <div class="filter-toolbar">
@@ -40,54 +38,53 @@ function pluralNotes(n: number): string {
             type="search"
             id="note-search"
             class="search-input"
-            placeholder="Фильтр по названию, теме или тегу…"
-            aria-label="Поиск конспектов"
+            placeholder="Поиск по темам, терминам или тегам…"
+            aria-label="Поиск глав"
             autocomplete="off"
           />
           <kbd class="search-kbd">/</kbd>
         </div>
 
-        <div class="filter-pills" role="group" aria-label="Фильтр по курсу">
-          <button type="button" class="filter-pill is-active" data-course-filter="all">
-            Все курсы
+        <div class="filter-pills" role="group" aria-label="Фильтр по части курса">
+          <button type="button" class="filter-pill is-active" data-part-filter="all">
+            Все части
           </button>
-          {COURSE_ORDER.map((key) => (
-            <button type="button" class="filter-pill" data-course-filter={key}>
-              {COURSES[key].shortTitle}
+          {PART_ORDER.map((key) => (
+            <button type="button" class="filter-pill" data-part-filter={key}>
+              {PARTS[key].shortTitle}
             </button>
           ))}
         </div>
       </div>
     </section>
 
-    {COURSE_ORDER.map((key) => {
-      const course = COURSES[key];
-      const items = notesByCourse[key];
+    {PART_ORDER.map((key) => {
+      const part = PARTS[key];
+      const items = notesByPart[key];
       return (
         <section
+          id={`part-${key}`}
           class="course-section"
-          data-course-section={key}
-          style={`--course-accent: ${course.accent}; --course-accent-soft: ${course.accentSoft};`}
+          data-part-section={key}
+          style={`--course-accent: ${part.accent}; --course-accent-soft: ${part.accentSoft};`}
         >
           <div class="course-header">
             <div class="course-title-group">
-              <span class="course-code">{course.code}</span>
-              <h2 class="course-heading">
-                <a href={withBase(`/${key}/`)}>{course.title}</a>
-              </h2>
+              <span class="course-code">{part.roman}</span>
+              <h2 class="course-heading">{part.title}</h2>
             </div>
-            <span class="course-count">{pluralNotes(items.length)}</span>
+            <span class="course-count">{pluralChapters(items.length)}</span>
           </div>
-          <p class="course-desc">{course.description}</p>
+          <p class="course-desc">{part.description}</p>
 
           <ul class="lecture-list">
             {items.map((note) => {
               const slug = noteSlug(note.id);
               const statusInfo = STATUS_META[note.data.status];
-              const searchBlob = `${note.data.title} ${note.data.summary} ${note.data.tags.join(' ')} ${course.title} ${course.shortTitle}`.toLowerCase();
+              const searchBlob = `${note.data.title} ${note.data.summary} ${note.data.tags.join(' ')} ${part.title}`.toLowerCase();
               return (
                 <li class="lecture-item" data-search-blob={searchBlob}>
-                  <a class="lecture-link" href={withBase(`/${key}/${slug}/`)}>
+                  <a class="lecture-link" href={withBase(`/${slug}/`)}>
                     <span class="lecture-num">{String(note.data.order).padStart(2, '0')}</span>
                     <span class="lecture-main">
                       <span class="lecture-title">{note.data.title}</span>
@@ -108,26 +105,26 @@ function pluralNotes(n: number): string {
     })}
 
     <div class="empty-search" id="empty-search">
-      По этому запросу конспектов пока нет.
+      По этому запросу глав пока нет.
     </div>
   </div>
 
   <script is:inline>
     (() => {
       const input = document.getElementById('note-search');
-      const pills = Array.from(document.querySelectorAll('[data-course-filter]'));
-      const sections = Array.from(document.querySelectorAll('[data-course-section]'));
+      const pills = Array.from(document.querySelectorAll('[data-part-filter]'));
+      const sections = Array.from(document.querySelectorAll('[data-part-section]'));
       const emptyBox = document.getElementById('empty-search');
-      let activeCourse = 'all';
+      let activePart = 'all';
 
       const applyFilters = () => {
         const q = (input?.value || '').trim().toLowerCase();
         let totalVisible = 0;
 
         sections.forEach((sec) => {
-          const secKey = sec.getAttribute('data-course-section');
-          const matchesCourse = activeCourse === 'all' || secKey === activeCourse;
-          if (!matchesCourse) {
+          const secKey = sec.getAttribute('data-part-section');
+          const matchesPart = activePart === 'all' || secKey === activePart;
+          if (!matchesPart) {
             sec.style.display = 'none';
             return;
           }
@@ -150,7 +147,7 @@ function pluralNotes(n: number): string {
       input?.addEventListener('input', applyFilters);
       pills.forEach((pill) => {
         pill.addEventListener('click', () => {
-          activeCourse = pill.getAttribute('data-course-filter') || 'all';
+          activePart = pill.getAttribute('data-part-filter') || 'all';
           pills.forEach((p) => p.classList.toggle('is-active', p === pill));
           applyFilters();
         });

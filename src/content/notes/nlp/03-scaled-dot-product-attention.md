@@ -1,16 +1,16 @@
 ---
-title: "Scaled Dot-Product Attention и Multi-Head Attention"
-course: nlp
-order: 2
+title: "Scaled Dot-Product и Multi-Head Attention"
+part: transformers
+order: 3
 status: clean
 updated: 2026-12-11
-summary: "Механизм внимания через Q, K, V, вывод масштабирующего множителя 1/√d_k, каузальная маска и компактная реализация на PyTorch."
-tags: ["attention", "transformers", "pytorch"]
+summary: "Механизм внимания через Q, K, V, вывод масштабирующего множителя 1/√d_k, каузальная маска, сложность и компактная реализация на PyTorch."
+tags: ["attention", "mha", "transformers", "pytorch"]
 ---
 
 ## От бутылочного горлышка к вниманию
 
-В классическом seq2seq весь вход длины $T$ сжимался в один вектор скрытого состояния фиксированной размерности. Механизм внимания снимает это ограничение: на каждом шаге токен сам решает, на какие позиции последовательности ему смотреть и с какими весами.
+В классическом [Seq2Seq](/02-language-models-and-rnn/) весь вход сжимался в один вектор. Механизм внимания снимает это ограничение: на каждом шаге токен напрямую обращается ко всем доступным позициям последовательности и собирает их взвешенную сумму.
 
 > [!definition] Scaled Dot-Product Attention
 > Для матриц запросов $Q \in \mathbb{R}^{T_q \times d_k}$, ключей $K \in \mathbb{R}^{T_k \times d_k}$ и значений $V \in \mathbb{R}^{T_k \times d_v}$:
@@ -19,7 +19,7 @@ tags: ["attention", "transformers", "pytorch"]
 > \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^T}{\sqrt{d_k}} + M\right) V,
 > $$
 >
-> где $\operatorname{softmax}$ берётся построчно, а $M \in \{0, -\infty\}^{T_q \times T_k}$ — опциональная маска (например, верхнетреугольная маска $-\infty$ для авторегрессионных моделей).
+> где $\operatorname{softmax}$ берётся построчно, а $M \in \{0, -\infty\}^{T_q \times T_k}$ — маска (в каузальном self-attention ставим $-\infty$ выше главной диагонали, чтобы токен $t$ не подглядывал в будущее $j > t$).
 
 <figure class="diagram">
 <svg viewBox="0 0 640 175" width="640" height="175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема Scaled Dot-Product Attention">
@@ -63,7 +63,7 @@ tags: ["attention", "transformers", "pytorch"]
 ## Зачем делить на √dₖ
 
 > [!proof] Расчёт дисперсии скалярного произведения
-> Пусть компоненты векторов $q, k \in \mathbb{R}^{d_k}$ независимы, с нулевым средним и единичной дисперсией: $\mathbb{E}[q_i] = \mathbb{E}[k_i] = 0$, $\operatorname{Var}(q_i) = \operatorname{Var}(k_i) = 1$. Тогда для скалярного произведения $s = q^T k = \sum_{i=1}^{d_k} q_i k_i$:
+> Пусть компоненты векторов $q, k \in \mathbb{R}^{d_k}$ независимы, с нулевым средним и единичной дисперсией: $\mathbb{E}[q_i] = \mathbb{E}[k_i] = 0$, $\operatorname{Var}(q_i) = \operatorname{Var}(k_i) = 1$. Тогда для $s = q^T k = \sum_{i=1}^{d_k} q_i k_i$:
 >
 > $$
 > \mathbb{E}[s] = 0, \qquad \operatorname{Var}(s) = \sum_{i=1}^{d_k} \operatorname{Var}(q_i k_i) = \sum_{i=1}^{d_k} \mathbb{E}[q_i^2]\mathbb{E}[k_i^2] = d_k.
@@ -73,7 +73,7 @@ tags: ["attention", "transformers", "pytorch"]
 
 ## Multi-Head Attention (MHA)
 
-Вместо одного внимания размерности $d_{\text{model}}$ мы проецируем вход $X \in \mathbb{R}^{T \times d_{\text{model}}}$ в $h$ независимых подпространств меньшей размерности $d_k = d_v = d_{\text{model}} / h$:
+Вход $X \in \mathbb{R}^{T \times d_{\text{model}}}$ проецируется в $h$ независимых голов меньшей размерности $d_k = d_v = d_{\text{model}} / h$:
 
 $$
 \operatorname{head}_i = \operatorname{Attention}(X W_i^Q, X W_i^K, X W_i^V),
@@ -92,7 +92,7 @@ $$
 | Линейные проекции $Q, K, V, O$ | $O(T d_{\text{model}}^2)$ | $O(T d_{\text{model}})$ |
 | Матрица внимания $QK^T$ и умножение на $V$ | $O(T^2 d_{\text{model}})$ | $O(h T^2)$ (без FlashAttention) |
 
-При длинных контекстах ($T \gg d_{\text{model}}$) квадратичный член $O(T^2)$ доминирует — отсюда мотивация для FlashAttention (тайлинг в SRAM без материализации $T \times T$ в HBM) и GQA/MQA для сжатия KV-кэша.
+При длинных контекстах ($T \gg d_{\text{model}}$) квадратичный член $O(T^2)$ доминирует — отсюда мотивация для FlashAttention (тайлинг в SRAM без материализации $T \times T$ в HBM) и GQA/MQA, которые мы разбираем в [следующей главе про трансформеры](/04-transformer-architecture/).
 
 ## Минимальная реализация на PyTorch
 
