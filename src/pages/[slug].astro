@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import { formatDate, sortNotes, withBase } from '../utils/notes';
+import { formatDate, noteOrder, sortNotes, withBase } from '../utils/notes';
 
 export async function getStaticPaths() {
   const allNotes = sortNotes(await getCollection('notes'));
@@ -19,19 +19,26 @@ export async function getStaticPaths() {
 const { entry, prev, next } = Astro.props;
 const { Content, headings } = await render(entry);
 const dateStr = formatDate(entry.data.date);
+const ord = noteOrder(entry);
+const chapterLabel = ord < 9999 ? `Chapter ${String(ord).padStart(2, '0')}` : null;
 const h2s = headings.filter((h) => h.depth === 2);
 const editUrl = `https://github.com/Fu22210/ml-notes/blob/main/notes/${entry.id}.md`;
 ---
 
-<Layout title={`${entry.data.title} · NLP Notes`} description={entry.data.summary}>
+<Layout
+  title={`${entry.data.title} · NLP Notes`}
+  description={entry.data.summary}
+  activeSlug={entry.id}
+  headings={headings}
+>
   <article>
-    <header class="article-header">
-      <h1 class="page-title">{entry.data.title}</h1>
-      <p class="article-meta">
-        <a href={withBase('/')}>← All notes</a>
+    <header class="doc-header">
+      <h1 class="doc-title">{entry.data.title}</h1>
+      <div class="doc-meta">
+        {chapterLabel && <span>{chapterLabel}</span>}
         {entry.data.section && (
           <>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true">/</span>
             <span>{entry.data.section}</span>
           </>
         )}
@@ -41,12 +48,12 @@ const editUrl = `https://github.com/Fu22210/ml-notes/blob/main/notes/${entry.id}
             <span>Updated {dateStr}</span>
           </>
         )}
-      </p>
+      </div>
     </header>
 
-    {h2s.length >= 3 && (
-      <nav class="inline-toc" aria-label="On this page">
-        <p class="inline-toc-label">On this page</p>
+    {h2s.length >= 2 && (
+      <details class="mobile-toc">
+        <summary>On this page</summary>
         <ol>
           {h2s.map((h) => (
             <li>
@@ -54,7 +61,7 @@ const editUrl = `https://github.com/Fu22210/ml-notes/blob/main/notes/${entry.id}
             </li>
           ))}
         </ol>
-      </nav>
+      </details>
     )}
 
     <div class="prose">
@@ -62,7 +69,7 @@ const editUrl = `https://github.com/Fu22210/ml-notes/blob/main/notes/${entry.id}
     </div>
 
     {(prev || next) && (
-      <nav class="pager-row" aria-label="Adjacent notes">
+      <nav class="pager-row" aria-label="Adjacent chapters">
         <span>
           {prev && <a href={withBase(`/${prev.id}/`)}>← {prev.data.title}</a>}
         </span>
@@ -72,10 +79,10 @@ const editUrl = `https://github.com/Fu22210/ml-notes/blob/main/notes/${entry.id}
       </nav>
     )}
 
-    <div class="article-footer">
-      <a href={withBase('/')}>← Back to contents</a>
-      <a href={editUrl} target="_blank" rel="noopener noreferrer">Edit on GitHub</a>
-    </div>
+    <footer class="doc-footer">
+      <a href={withBase('/')}>← All notes</a>
+      <a href={editUrl} target="_blank" rel="noopener noreferrer">Edit source on GitHub</a>
+    </footer>
   </article>
 
   <script is:inline>

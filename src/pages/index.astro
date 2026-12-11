@@ -4,7 +4,6 @@ import Layout from '../layouts/Layout.astro';
 import { formatDate, noteOrder, sortNotes, withBase } from '../utils/notes';
 
 const notes = sortNotes(await getCollection('notes'));
-
 const hasSections = notes.some((n) => Boolean(n.data.section));
 
 const grouped = hasSections
@@ -19,35 +18,44 @@ const grouped = hasSections
 ---
 
 <Layout title="NLP Notes">
-  <h1 class="page-title">NLP Notes</h1>
-  <p class="page-intro">
-    Personal lecture notes for Natural Language Processing. Written in plain Markdown with KaTeX math.
-  </p>
+  <header class="doc-header">
+    <h1 class="doc-title">NLP Notes</h1>
+    <p class="doc-lead">
+      Working study notes for Natural Language Processing. Written in Markdown with KaTeX math.
+    </p>
+  </header>
 
   {[...grouped.entries()].map(([groupTitle, items]) => (
-    <section class="toc-group">
-      <h2 class="toc-group-title">{groupTitle}</h2>
-      <ol class="notes-list">
-        {items.map((note, idx) => {
-          const num = noteOrder(note);
-          const displayNum = num < 9999 ? `${num}.` : `${idx + 1}.`;
-          const dateStr = formatDate(note.data.date);
-          return (
-            <li>
-              <span class="note-num">{displayNum}</span>
-              <div>
-                <a class="note-entry-link" href={withBase(`/${note.id}/`)}>
-                  {note.data.title}
-                </a>
-                {note.data.summary && (
-                  <span class="note-entry-summary">{note.data.summary}</span>
-                )}
-              </div>
-              {dateStr && <span class="note-entry-date">{dateStr}</span>}
-            </li>
-          );
-        })}
-      </ol>
+    <section class="section-block">
+      <h2 class="section-heading">{groupTitle}</h2>
+      <table class="index-table">
+        <tbody>
+          {items.map((note, idx) => {
+            const ord = noteOrder(note);
+            const displayNum = String(ord < 9999 ? ord : idx + 1).padStart(2, '0');
+            const dateStr = formatDate(note.data.date);
+            return (
+              <tr>
+                <td class="index-col-num">{displayNum}</td>
+                <td class="index-col-title">
+                  <a href={withBase(`/${note.id}/`)}>{note.data.title}</a>
+                  {note.data.summary && (
+                    <span class="index-summary">{note.data.summary}</span>
+                  )}
+                </td>
+                <td class="index-col-date">{dateStr ?? ''}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </section>
   ))}
+
+  <footer class="doc-footer">
+    <span>Fu22210/ml-notes</span>
+    <a href="https://github.com/Fu22210/ml-notes" target="_blank" rel="noopener noreferrer">
+      View source on GitHub
+    </a>
+  </footer>
 </Layout>
