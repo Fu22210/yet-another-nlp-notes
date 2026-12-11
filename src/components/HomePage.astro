@@ -128,8 +128,7 @@ const notesHref = withBase(lang === 'ru' ? '/ru/notes/' : '/notes/');
             </a>
             {totalChapters > 0 && (
               <span class="cover-stat">
-                {t.chaptersWord(totalChapters)}
-                {latestDateStr ? `, ${t.updated(latestDateStr).toLowerCase()}` : ''}
+                {t.chaptersWord(totalChapters)}{latestDateStr ? `, ${t.updated(latestDateStr).toLowerCase()}` : ''}
               </span>
             )}
           </div>
