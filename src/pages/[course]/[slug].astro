@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from 'astro:content';
+import NoteLayout from '../../layouts/NoteLayout.astro';
+import { noteSlug, withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const allNotes = await getCollection('notes');
+
+  return allNotes.map((entry) => {
+    const siblings = allNotes
+      .filter((n) => n.data.course === entry.data.course)
+      .sort((a, b) => a.data.order - b.data.order);
+    const idx = siblings.findIndex((n) => n.id === entry.id);
+    const prevEntry = idx > 0 ? siblings[idx - 1] : null;
+    const nextEntry = idx < siblings.length - 1 ? siblings[idx + 1] : null;
+
+    return {
+      params: {
+        course: entry.data.course,
+        slug: noteSlug(entry.id),
+      },
+      props: {
+        entry,
+        prev: prevEntry
+          ? {
+              title: prevEntry.data.title,
+              order: prevEntry.data.order,
+              href: withBase(`/${prevEntry.data.course}/${noteSlug(prevEntry.id)}/`),
+            }
+          : null,
+        next: nextEntry
+          ? {
+              title: nextEntry.data.title,
+              order: nextEntry.data.order,
+              href: withBase(`/${nextEntry.data.course}/${noteSlug(nextEntry.id)}/`),
+            }
+          : null,
+      },
+    };
+  });
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<NoteLayout
+  title={entry.data.title}
+  summary={entry.data.summary}
+  course={entry.data.course}
+  order={entry.data.order}
+  status={entry.data.status}
+  updated={entry.data.updated}
+  tags={entry.data.tags}
+  headings={headings}
+  prev={prev}
+  next={next}
+>
+  <Content />
+</NoteLayout>

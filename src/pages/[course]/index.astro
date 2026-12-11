@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COURSE_ORDER, COURSES, STATUS_META, type CourseKey } from '../../data/courses';
+import { formatRuDate, noteSlug, withBase } from '../../utils/url';
+
+export function getStaticPaths() {
+  return COURSE_ORDER.map((course) => ({
+    params: { course },
+  }));
+}
+
+const courseKey = Astro.params.course as CourseKey;
+const course = COURSES[courseKey];
+const notes = (await getCollection('notes'))
+  .filter((n) => n.data.course === courseKey)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title={`${course.title} · ml-notes`}
+  description={course.description}
+  compactBanner={true}
+  activeSection={courseKey}
+>
+  <div
+    class="container-narrow"
+    style={`--course-accent: ${course.accent}; --course-accent-soft: ${course.accentSoft};`}
+  >
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href={withBase('/')}>Главная</a>
+      <span aria-hidden="true">/</span>
+      <span>{course.shortTitle}</span>
+    </nav>
+
+    <header class="note-header">
+      <div class="note-meta-row">
+        <span class="course-code">{course.code}</span>
+      </div>
+      <h1 class="note-title">{course.title}</h1>
+      <p class="note-lead">{course.description}</p>
+    </header>
+
+    <ul class="lecture-list">
+      {notes.map((note) => {
+        const slug = noteSlug(note.id);
+        const statusInfo = STATUS_META[note.data.status];
+        const dateStr = formatRuDate(note.data.updated);
+        return (
+          <li class="lecture-item">
+            <a class="lecture-link" href={withBase(`/${courseKey}/${slug}/`)}>
+              <span class="lecture-num">{String(note.data.order).padStart(2, '0')}</span>
+              <span class="lecture-main">
+                <span class="lecture-title">{note.data.title}</span>
+                <span class="lecture-summary">{note.data.summary}</span>
+              </span>
+              <span class="lecture-meta">
+                {dateStr && <span class="note-date">{dateStr}</span>}
+                <span class:list={['status-badge', statusInfo.className]}>{statusInfo.label}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</BaseLayout>

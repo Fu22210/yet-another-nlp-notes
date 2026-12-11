@@ -1,0 +1,167 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { COURSE_ORDER, COURSES, STATUS_META, type CourseKey } from '../data/courses';
+import { noteSlug, withBase } from '../utils/url';
+
+const allNotes = await getCollection('notes');
+
+const notesByCourse = COURSE_ORDER.reduce(
+  (acc, key) => {
+    acc[key] = allNotes
+      .filter((n) => n.data.course === key)
+      .sort((a, b) => a.data.order - b.data.order);
+    return acc;
+  },
+  {} as Record<CourseKey, typeof allNotes>
+);
+
+function pluralNotes(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} конспект`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} конспекта`;
+  return `${n} конспектов`;
+}
+---
+
+<BaseLayout title="ml-notes · Конспекты по Матрицам, NLP и CV" activeSection="home">
+  <div class="container-narrow">
+    <section class="intro-strip">
+      <p>
+        Короткие структурированные конспекты по трём курсам: интуиция, формулы,
+        примеры на NumPy / PyTorch и перекрёстные ссылки между темами. Темы пополняются
+        по ходу семестра — сырые страницы помечены как <em>черновик</em> или <em>в работе</em>.
+      </p>
+
+      <div class="filter-toolbar">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="note-search"
+            class="search-input"
+            placeholder="Фильтр по названию, теме или тегу…"
+            aria-label="Поиск конспектов"
+            autocomplete="off"
+          />
+          <kbd class="search-kbd">/</kbd>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Фильтр по курсу">
+          <button type="button" class="filter-pill is-active" data-course-filter="all">
+            Все курсы
+          </button>
+          {COURSE_ORDER.map((key) => (
+            <button type="button" class="filter-pill" data-course-filter={key}>
+              {COURSES[key].shortTitle}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {COURSE_ORDER.map((key) => {
+      const course = COURSES[key];
+      const items = notesByCourse[key];
+      return (
+        <section
+          class="course-section"
+          data-course-section={key}
+          style={`--course-accent: ${course.accent}; --course-accent-soft: ${course.accentSoft};`}
+        >
+          <div class="course-header">
+            <div class="course-title-group">
+              <span class="course-code">{course.code}</span>
+              <h2 class="course-heading">
+                <a href={withBase(`/${key}/`)}>{course.title}</a>
+              </h2>
+            </div>
+            <span class="course-count">{pluralNotes(items.length)}</span>
+          </div>
+          <p class="course-desc">{course.description}</p>
+
+          <ul class="lecture-list">
+            {items.map((note) => {
+              const slug = noteSlug(note.id);
+              const statusInfo = STATUS_META[note.data.status];
+              const searchBlob = `${note.data.title} ${note.data.summary} ${note.data.tags.join(' ')} ${course.title} ${course.shortTitle}`.toLowerCase();
+              return (
+                <li class="lecture-item" data-search-blob={searchBlob}>
+                  <a class="lecture-link" href={withBase(`/${key}/${slug}/`)}>
+                    <span class="lecture-num">{String(note.data.order).padStart(2, '0')}</span>
+                    <span class="lecture-main">
+                      <span class="lecture-title">{note.data.title}</span>
+                      <span class="lecture-summary">{note.data.summary}</span>
+                    </span>
+                    <span class="lecture-meta">
+                      <span class:list={['status-badge', statusInfo.className]}>
+                        {statusInfo.label}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+    })}
+
+    <div class="empty-search" id="empty-search">
+      По этому запросу конспектов пока нет.
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('note-search');
+      const pills = Array.from(document.querySelectorAll('[data-course-filter]'));
+      const sections = Array.from(document.querySelectorAll('[data-course-section]'));
+      const emptyBox = document.getElementById('empty-search');
+      let activeCourse = 'all';
+
+      const applyFilters = () => {
+        const q = (input?.value || '').trim().toLowerCase();
+        let totalVisible = 0;
+
+        sections.forEach((sec) => {
+          const secKey = sec.getAttribute('data-course-section');
+          const matchesCourse = activeCourse === 'all' || secKey === activeCourse;
+          if (!matchesCourse) {
+            sec.style.display = 'none';
+            return;
+          }
+
+          let visibleInSec = 0;
+          sec.querySelectorAll('[data-search-blob]').forEach((item) => {
+            const blob = item.getAttribute('data-search-blob') || '';
+            const ok = !q || blob.includes(q);
+            item.style.display = ok ? '' : 'none';
+            if (ok) visibleInSec += 1;
+          });
+
+          sec.style.display = visibleInSec > 0 ? '' : 'none';
+          totalVisible += visibleInSec;
+        });
+
+        emptyBox?.classList.toggle('is-visible', totalVisible === 0);
+      };
+
+      input?.addEventListener('input', applyFilters);
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeCourse = pill.getAttribute('data-course-filter') || 'all';
+          pills.forEach((p) => p.classList.toggle('is-active', p === pill));
+          applyFilters();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+          e.preventDefault();
+          input?.focus();
+        }
+      });
+    })();
+  </script>
+</BaseLayout>
