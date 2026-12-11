@@ -1,26 +1,25 @@
-/* Swiss Technical Monograph · Pure #ffffff white + Jet Black + Vermilion Accent */
+/* Academic Monograph Stylesheet · Pure #ffffff White + Deep Burgundy (#6b1d2f) */
 
 :root {
-  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-sans: 'Libre Franklin', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --bg: #ffffff;
-  --ink: #0d0d0d;
-  --ink-body: #242424;
-  --ink-muted: #626262;
-  --rule: #e4e4e4;
-  --rule-strong: #0d0d0d;
-  --code-bg: #f7f7f7;
-  --code-border: #e3e3e3;
+  --ink: #141414;
+  --ink-body: #262425;
+  --ink-muted: #595557;
+  --rule: #e6e3e4;
+  --rule-strong: #262425;
+  --code-bg: #f7f6f6;
+  --code-border: #e8e5e6;
 
-  /* Single decisive Swiss accent */
-  --signal: #c8281e;
-  --signal-hover: #961a12;
-  --link: #0d0d0d;
-  --selection: #fbe4e2;
+  /* Deep scholarly burgundy (WCAG AAA 10.7:1 on #ffffff) */
+  --burgundy: #6b1d2f;
+  --burgundy-dark: #4a111f;
+  --burgundy-tint: #f4e3e7;
 
-  --rail-w: 256px;
-  --content-max: 700px;
+  --rail-w: 248px;
+  --content-max: 680px;
 }
 
 *,
@@ -47,98 +46,97 @@ body {
   min-height: 100vh;
 }
 
+/* Top cloth-bound book-spine bar: the one signature frame detail */
+.spine-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--burgundy);
+  z-index: 40;
+}
+
 ::selection {
-  background: var(--selection);
+  background: var(--burgundy-tint);
   color: var(--ink);
 }
 
 a {
-  color: var(--ink);
+  color: var(--burgundy);
   text-decoration: underline;
-  text-decoration-color: rgba(200, 40, 30, 0.55);
-  text-decoration-thickness: 1.25px;
+  text-decoration-color: rgba(107, 29, 47, 0.35);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: color 0.14s ease, text-decoration-color 0.14s ease;
 }
 
 a:hover {
-  color: var(--signal);
-  text-decoration-color: var(--signal);
+  color: var(--burgundy-dark);
+  text-decoration-color: var(--burgundy-dark);
 }
 
 a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--signal);
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--burgundy);
   outline-offset: 2px;
 }
 
 /* ==========================================================================
-   Asymmetric Two-Column Shell (Pure White Left Index Rail + Reading Column)
+   Page Shell: Quiet White Left Contents Rail + Reading Column
    ========================================================================== */
 .shell {
-  max-width: 1120px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 5px 24px 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 1020px) {
   .shell {
-    padding: 0 2.5rem;
+    padding: 5px 40px 0;
     grid-template-columns: var(--rail-w) minmax(0, 1fr);
-    column-gap: 3.5rem;
+    column-gap: 64px;
     align-items: start;
   }
 }
 
-/* Mobile sticky top bar */
+/* Mobile Header */
 .mobile-header {
   position: sticky;
-  top: 0;
+  top: 5px;
   z-index: 20;
   background: var(--bg);
-  border-top: 3px solid var(--rule-strong);
   border-bottom: 1px solid var(--rule);
-  padding: 0.85rem 0;
-  margin-top: 0;
+  padding: 16px 0 12px;
 }
 
 .mobile-bar-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 16px;
 }
 
-.brand-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.94rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.mobile-brand {
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--ink);
   text-decoration: none;
 }
 
-.brand-lockup:hover {
-  color: var(--ink);
+.mobile-brand:hover {
+  color: var(--burgundy);
   text-decoration: none;
-}
-
-.brand-mark {
-  width: 8px;
-  height: 8px;
-  background: var(--signal);
-  flex-shrink: 0;
 }
 
 .mobile-actions {
   display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  font-size: 0.84rem;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 0.86rem;
 }
 
 .mobile-actions a {
@@ -147,43 +145,31 @@ button:focus-visible {
 }
 
 .mobile-actions a:hover {
-  color: var(--ink);
+  color: var(--burgundy);
+  text-decoration: underline;
 }
 
 .mobile-drawer {
-  margin-top: 0.65rem;
-  padding-top: 0.65rem;
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--rule);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
 }
 
 .mobile-drawer summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-}
-
-.mobile-drawer summary::after {
-  content: '+';
-  color: var(--signal);
-  font-weight: 700;
-}
-
-.mobile-drawer[open] summary::after {
-  content: '−';
 }
 
 .mobile-drawer-list {
   list-style: none;
-  margin: 0.55rem 0 0;
+  margin: 10px 0 4px;
   padding: 0;
 }
 
 .mobile-drawer-list li {
-  margin: 0.3rem 0;
+  margin: 6px 0;
 }
 
 .mobile-drawer-list a {
@@ -192,7 +178,8 @@ button:focus-visible {
 }
 
 .mobile-drawer-list a:hover {
-  color: var(--signal);
+  color: var(--burgundy);
+  text-decoration: underline;
 }
 
 @media (min-width: 1020px) {
@@ -201,7 +188,7 @@ button:focus-visible {
   }
 }
 
-/* Desktop Persistent Index Rail */
+/* Desktop Left Navigation Rail */
 .rail {
   display: none;
 }
@@ -211,38 +198,43 @@ button:focus-visible {
     display: flex;
     flex-direction: column;
     position: sticky;
-    top: 0;
-    height: 100vh;
-    padding: 2.75rem 1.75rem 2rem 0;
+    top: 5px;
+    height: calc(100vh - 5px);
+    padding: 48px 24px 32px 0;
     border-right: 1px solid var(--rule);
     overflow-y: auto;
     scrollbar-width: thin;
   }
 }
 
-.rail-top {
-  padding-top: 0.75rem;
-  border-top: 4px solid var(--rule-strong);
+.rail-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.3;
 }
 
-.rail-subtitle {
-  margin: 0.3rem 0 0;
-  font-size: 0.78rem;
+.rail-title:hover {
+  color: var(--burgundy);
+  text-decoration: none;
+}
+
+.rail-course {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
   color: var(--ink-muted);
-  line-height: 1.4;
 }
 
 .rail-nav {
-  margin-top: 1.85rem;
+  margin-top: 32px;
   flex: 1;
 }
 
 .rail-heading {
-  margin: 0 0 0.7rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--ink-muted);
 }
 
@@ -253,58 +245,60 @@ button:focus-visible {
 }
 
 .rail-chapter-item + .rail-chapter-item {
-  margin-top: 0.85rem;
+  margin-top: 16px;
 }
 
 .rail-chapter-link {
   display: grid;
-  grid-template-columns: 1.65rem minmax(0, 1fr);
-  gap: 0.2rem;
-  padding: 0.16rem 0 0.16rem 0.6rem;
-  margin-left: -0.6rem;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 6px;
+  padding: 3px 0 3px 10px;
+  margin-left: -10px;
   border-left: 2px solid transparent;
   font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.35;
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--ink);
   text-decoration: none;
 }
 
 .rail-chapter-link:hover {
-  color: var(--signal);
+  color: var(--burgundy);
   text-decoration: none;
 }
 
 .rail-chapter-link.is-active {
-  border-left-color: var(--signal);
-  color: var(--ink);
+  border-left-color: var(--burgundy);
+  color: var(--burgundy);
+  font-weight: 600;
 }
 
-.rail-chapter-num {
+.rail-ch-num {
   font-variant-numeric: tabular-nums;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--signal);
-  padding-top: 0.08rem;
+  color: var(--ink-muted);
+}
+
+.rail-chapter-link.is-active .rail-ch-num {
+  color: var(--burgundy);
 }
 
 .rail-sections {
   list-style: none;
-  margin: 0.3rem 0 0 1.65rem;
+  margin: 6px 0 0 26px;
   padding: 0;
 }
 
 .rail-sections li {
-  margin: 0.2rem 0;
+  margin: 4px 0;
 }
 
 .rail-sec-link {
   display: block;
-  padding: 0.08rem 0 0.08rem 0.55rem;
-  margin-left: -0.55rem;
+  padding: 2px 0 2px 8px;
+  margin-left: -8px;
   border-left: 1.5px solid transparent;
-  font-size: 0.79rem;
-  line-height: 1.38;
+  font-size: 0.8rem;
+  line-height: 1.4;
   color: var(--ink-muted);
   text-decoration: none;
 }
@@ -315,19 +309,19 @@ button:focus-visible {
 }
 
 .rail-sec-link.is-active {
-  border-left-color: var(--signal);
-  color: var(--signal);
+  border-left-color: var(--burgundy);
+  color: var(--burgundy);
   font-weight: 500;
 }
 
 .rail-footer {
-  margin-top: 2rem;
-  padding-top: 1rem;
+  margin-top: 32px;
+  padding-top: 16px;
   border-top: 1px solid var(--rule);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem 1rem;
-  font-size: 0.78rem;
+  gap: 8px 16px;
+  font-size: 0.8rem;
 }
 
 .rail-footer a,
@@ -343,7 +337,7 @@ button:focus-visible {
 
 .rail-footer a:hover,
 .rail-footer button:hover {
-  color: var(--signal);
+  color: var(--burgundy);
   text-decoration: underline;
 }
 
@@ -353,327 +347,291 @@ button:focus-visible {
 .monograph {
   width: 100%;
   max-width: var(--content-max);
-  padding: 1.75rem 0 5rem;
+  padding: 28px 0 72px;
 }
 
 @media (min-width: 1020px) {
   .monograph {
-    padding: 2.75rem 0 6rem;
+    padding: 48px 0 96px;
   }
 }
 
-/* Monumental Swiss Masthead */
-.masthead {
-  padding-top: 0.9rem;
-  border-top: 4px solid var(--rule-strong);
-  margin-bottom: 2.5rem;
-}
-
-.masthead-title {
-  margin: 0;
-  font-size: clamp(2.55rem, 5.5vw, 3.85rem);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.042em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-
-.masthead-title span {
-  color: var(--signal);
-}
-
-.masthead-colophon {
-  margin-top: 1.35rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--rule);
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: 1rem 2rem;
-  align-items: start;
-}
-
-@media (max-width: 620px) {
-  .masthead-colophon {
-    grid-template-columns: 1fr;
-  }
-}
-
-.masthead-desc {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.58;
-  color: var(--ink-muted);
-  text-wrap: pretty;
-}
-
-.colophon-facts {
-  margin: 0;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.85rem;
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.colophon-facts dt {
-  color: var(--ink-muted);
-}
-
-.colophon-facts dd {
-  margin: 0;
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.colophon-facts a {
-  text-decoration: none;
+/* Academic Title Block */
+.book-header {
+  padding-bottom: 28px;
   border-bottom: 1px solid var(--rule);
+  margin-bottom: 36px;
 }
 
-.colophon-facts a:hover {
-  border-bottom-color: var(--signal);
-}
-
-/* Full Contents Directory at Top of Page */
-.contents-directory {
-  margin-bottom: 4rem;
-}
-
-.directory-label {
-  margin: 0 0 0.6rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-.directory-table {
-  width: 100%;
-  border-collapse: collapse;
-  border-top: 2px solid var(--rule-strong);
-  border-bottom: 2px solid var(--rule-strong);
-}
-
-.directory-table tr + tr {
-  border-top: 1px solid var(--rule);
-}
-
-.directory-table td {
-  padding: 0.9rem 0;
-  vertical-align: top;
-}
-
-.dir-num {
-  width: 2.8rem;
-  font-size: 0.9rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--signal);
-}
-
-.dir-chapter-link {
-  display: inline-block;
-  font-size: 1.02rem;
+.book-title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.4vw, 2.95rem);
   font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.dir-chapter-link:hover {
-  color: var(--signal);
-  text-decoration: underline;
-}
-
-.dir-sublinks {
-  margin-top: 0.32rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.95rem;
-  font-size: 0.82rem;
-  color: var(--ink-muted);
-}
-
-.dir-sublinks a {
-  color: var(--ink-muted);
-  text-decoration: none;
-}
-
-.dir-sublinks a:hover {
-  color: var(--signal);
-  text-decoration: underline;
-}
-
-.dir-date {
-  padding-left: 1rem;
-  text-align: right;
-  white-space: nowrap;
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-muted);
-}
-
-@media (max-width: 560px) {
-  .dir-date {
-    display: none;
-  }
-}
-
-/* ==========================================================================
-   Stitched Chapters (Dramatic Swiss Openers + Calm Reading Prose)
-   ========================================================================== */
-.chapter {
-  scroll-margin-top: 2rem;
-  padding-top: 1.25rem;
-  border-top: 3px solid var(--rule-strong);
-}
-
-.chapter + .chapter {
-  margin-top: 5rem;
-}
-
-.chapter-opener {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  gap: 0.25rem 1.35rem;
-  align-items: start;
-  padding-bottom: 1.4rem;
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: 2rem;
-}
-
-@media (max-width: 560px) {
-  .chapter-opener {
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
-  }
-}
-
-.chapter-number-block {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.chapter-numeral {
-  font-size: 2.95rem;
-  font-weight: 700;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.chapter-numeral:hover {
-  color: var(--signal);
-  text-decoration: none;
-}
-
-.chapter-numeral-rule {
-  display: block;
-  width: 2.1rem;
-  height: 3px;
-  background: var(--signal);
-  margin-top: 0.45rem;
-}
-
-.chapter-title {
-  margin: 0;
-  font-size: clamp(1.48rem, 2.8vw, 1.88rem);
-  font-weight: 700;
-  line-height: 1.18;
+  line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--ink);
   text-wrap: balance;
 }
 
-.chapter-summary {
-  margin: 0.5rem 0 0;
-  font-size: 0.94rem;
-  line-height: 1.54;
+.book-subtitle {
+  margin: 8px 0 0;
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: var(--burgundy);
+}
+
+.book-abstract {
+  margin: 20px 0 0;
+  font-size: 0.96rem;
+  line-height: 1.62;
   color: var(--ink-muted);
+  max-width: 60ch;
   text-wrap: pretty;
 }
 
-.chapter-meta {
-  margin-top: 0.65rem;
+.book-colophon {
+  margin: 20px 0 0;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.9rem;
-  font-size: 0.78rem;
+  gap: 8px 24px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.book-colophon a {
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+}
+
+.book-colophon a:hover {
+  color: var(--burgundy);
+  text-decoration-color: var(--burgundy);
+}
+
+/* Classical Book Table of Contents with Dotted Leaders */
+.book-toc {
+  margin-bottom: 64px;
+}
+
+.book-toc-heading {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-chapter {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.toc-chapter:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.toc-chapter-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.toc-chapter-num {
+  flex-shrink: 0;
+  width: 22px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--burgundy);
+}
+
+.toc-chapter-link {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.toc-chapter-link:hover {
+  color: var(--burgundy);
+  text-decoration: underline;
+}
+
+.toc-leader {
+  flex: 1;
+  border-bottom: 1px dotted #d4ced0;
+  min-width: 24px;
+  transform: translateY(-3px);
+}
+
+.toc-date {
+  flex-shrink: 0;
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
-.chapter-meta a {
+.toc-sublist {
+  list-style: none;
+  margin: 8px 0 2px 34px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 0.84rem;
+}
+
+.toc-sublist a {
   color: var(--ink-muted);
   text-decoration: none;
 }
 
-.chapter-meta a:hover {
-  color: var(--signal);
+.toc-sublist a:hover {
+  color: var(--burgundy);
   text-decoration: underline;
 }
 
-/* Chapter Prose with True Monograph Numbering (1.1, 1.2 / 2.1, 2.2) */
-.chapter-body {
-  counter-reset: sec;
+.toc-subnum {
+  font-variant-numeric: tabular-nums;
+  color: var(--burgundy);
+  margin-right: 4px;
 }
 
+@media (max-width: 560px) {
+  .toc-leader,
+  .toc-date {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Chapters: Dignified University-Press Openers (No Giant 01 / Bar Cliché)
+   ========================================================================== */
+.chapter {
+  scroll-margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.chapter + .chapter {
+  margin-top: 80px;
+}
+
+.chapter-header {
+  margin-bottom: 32px;
+}
+
+.chapter-kicker-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.chapter-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--burgundy);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-label:hover {
+  color: var(--burgundy-dark);
+  text-decoration: underline;
+}
+
+.chapter-links {
+  display: flex;
+  gap: 16px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-links a {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.chapter-links a:hover {
+  color: var(--burgundy);
+  text-decoration: underline;
+}
+
+.chapter-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.8vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.chapter-summary {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.56;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+/* Chapter Prose */
 .chapter-body > *:first-child {
   margin-top: 0;
 }
 
 .chapter-body h2 {
-  counter-increment: sec;
-  counter-reset: subsec;
-  font-size: 1.18rem;
+  font-size: 1.2rem;
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
   color: var(--ink);
-  margin: 2.25rem 0 0.7rem;
-  padding-bottom: 0.32rem;
-  border-bottom: 1px solid var(--rule);
-  scroll-margin-top: 2rem;
+  margin: 40px 0 12px;
+  scroll-margin-top: 28px;
   text-wrap: balance;
 }
 
 .chapter-body h2::before {
   content: attr(data-sec-prefix);
-  color: var(--signal);
+  color: var(--burgundy);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  margin-right: 0.55rem;
+  margin-right: 10px;
 }
 
 .chapter-body h3 {
-  counter-increment: subsec;
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.38;
   color: var(--ink);
-  margin: 1.65rem 0 0.45rem;
-  scroll-margin-top: 2rem;
+  margin: 28px 0 8px;
+  scroll-margin-top: 28px;
 }
 
 .chapter-body p {
-  margin: 0.85rem 0;
+  margin: 14px 0;
   text-wrap: pretty;
 }
 
 .chapter-body ul,
 .chapter-body ol {
-  margin: 0.75rem 0 1rem;
-  padding-left: 1.35rem;
+  margin: 12px 0 16px;
+  padding-left: 22px;
 }
 
 .chapter-body li {
-  margin: 0.32rem 0;
+  margin: 6px 0;
 }
 
 .chapter-body strong {
@@ -684,63 +642,67 @@ button:focus-visible {
 .chapter-body hr {
   border: 0;
   border-top: 1px solid var(--rule);
-  margin: 2rem 0;
+  margin: 32px 0;
 }
 
 .chapter-body blockquote {
-  margin: 1.35rem 0;
-  padding: 0.1rem 0 0.1rem 1.1rem;
-  border-left: 2px solid var(--rule-strong);
+  margin: 22px 0;
+  padding: 2px 0 2px 18px;
+  border-left: 2px solid #d4cfd1;
   color: var(--ink-body);
 }
 
 .chapter-body blockquote p {
-  margin: 0.45rem 0;
+  margin: 8px 0;
 }
 
-/* Floating unboxed KaTeX on pure white */
+/* Floating Unboxed KaTeX */
 .chapter-body .katex {
-  font-size: 1.04em;
+  font-size: 1.05em;
   color: var(--ink);
 }
 
 .chapter-body .katex-display {
-  margin: 1.4rem 0;
-  padding: 0.15rem 0;
+  margin: 24px 0;
+  padding: 2px 0;
   overflow-x: auto;
   overflow-y: hidden;
 }
 
-/* Sharp 0px Swiss code blocks */
+/* Code Blocks */
 .chapter-body :not(pre) > code {
   font-family: var(--font-mono);
   font-size: 0.84em;
   color: var(--ink);
   background: var(--code-bg);
   border: 1px solid var(--code-border);
-  padding: 0.08em 0.32em;
+  border-radius: 2px;
+  padding: 1px 5px;
 }
 
 .chapter-body pre {
   position: relative;
-  margin: 1.35rem 0;
-  padding: 1rem 1.1rem;
+  margin: 22px 0;
+  padding: 16px 18px;
   background: var(--code-bg) !important;
   border: 1px solid var(--code-border);
+  border-radius: 2px;
   overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 0.82rem;
-  line-height: 1.56;
+  line-height: 1.58;
 }
 
 .code-copy-btn {
   position: absolute;
-  top: 0.45rem;
-  right: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  padding: 0.16rem 0.45rem;
+  top: 8px;
+  right: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 8px;
   border: 1px solid var(--code-border);
+  border-radius: 2px;
   background: var(--bg);
   color: var(--ink-muted);
   cursor: pointer;
@@ -753,15 +715,15 @@ button:focus-visible {
 }
 
 .code-copy-btn:hover {
-  color: var(--signal);
-  border-color: var(--signal);
+  color: var(--burgundy);
+  border-color: var(--burgundy);
 }
 
-/* Booktabs tables */
+/* Academic Booktabs Tables */
 .chapter-body table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.5rem 0;
+  margin: 24px 0;
   font-size: 0.9rem;
 }
 
@@ -787,7 +749,7 @@ button:focus-visible {
 
 .chapter-body th,
 .chapter-body td {
-  padding: 0.52rem 0.75rem;
+  padding: 8px 12px;
   text-align: left;
   vertical-align: top;
 }
@@ -801,18 +763,18 @@ button:focus-visible {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 1.4rem auto;
+  margin: 24px auto;
 }
 
 /* Colophon Footer */
 .page-footer {
-  margin-top: 5rem;
-  padding-top: 1.1rem;
-  border-top: 2px solid var(--rule-strong);
+  margin-top: 80px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 8px 24px;
   font-size: 0.82rem;
   color: var(--ink-muted);
 }
@@ -823,12 +785,13 @@ button:focus-visible {
 }
 
 .page-footer a:hover {
-  color: var(--signal);
+  color: var(--burgundy);
   text-decoration: underline;
 }
 
-/* Clean Print / PDF export */
+/* Clean Print / PDF Export */
 @media print {
+  .spine-bar,
   .rail,
   .mobile-header,
   .code-copy-btn,
