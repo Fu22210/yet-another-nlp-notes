@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOTES_DIR = path.join(ROOT, 'notes');
-const LIVE_URL = 'https://fu22210.github.io/nlp-notes/';
+const LIVE_URL = 'https://fu22210.github.io/yet-another-nlp-notes/';
 
 function slugify(text) {
   return text
@@ -89,7 +89,7 @@ function cmdNew(args) {
 
   fs.writeFileSync(filePath, content, 'utf8');
   console.log(`Created notes/${filename}`);
-  console.log(`Anchor: http://localhost:4321/nlp-notes/#${num}-${slug}`);
+  console.log(`Anchor: http://localhost:4321/yet-another-nlp-notes/#${num}-${slug}`);
 
   if (openEditor) {
     const editor = process.env.EDITOR || 'open';
@@ -174,7 +174,7 @@ function showHelp() {
 
 Commands:
   new "Title" [--open]              Create next numbered chapter in notes/
-  dev                               Start live preview (http://localhost:4321/nlp-notes/)
+  dev                               Start live preview (http://localhost:4321/yet-another-nlp-notes/)
   list                              List all chapters
   push ["commit message"] [--dry-run] Verify build, commit all changes, and push
 `);

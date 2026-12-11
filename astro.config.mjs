@@ -4,7 +4,7 @@ import rehypeKatex from 'rehype-katex';
 import rehypeBaseLinks from './src/plugins/rehype-base-links.mjs';
 import rehypeScopeHeadings from './src/plugins/rehype-scope-headings.mjs';
 
-const BASE = '/nlp-notes';
+const BASE = '/yet-another-nlp-notes';
 
 export default defineConfig({
   site: 'https://fu22210.github.io',

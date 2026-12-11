@@ -1,6 +1,6 @@
-# Design System — NLP Notes
+# Design System — Yet Another NLP Notes
 
-Visual contract for `Fu22210/nlp-notes` (academic single-page lecture monograph).
+Visual contract for `Fu22210/yet-another-nlp-notes` (academic single-page lecture monograph).
 
 ## Ground & Palette
 - **Ground:** `#ffffff` (pure white across entire viewport, no tinted surfaces or dark-mode chrome)

@@ -24,7 +24,7 @@ const chapters = await Promise.all(
       num,
       dateStr: formatDate(entry.data.date),
       sections,
-      editUrl: `https://github.com/Fu22210/nlp-notes/blob/main/notes/${entry.id}.md`,
+      editUrl: `https://github.com/Fu22210/yet-another-nlp-notes/blob/main/notes/${entry.id}.md`,
     };
   })
 );
@@ -35,7 +35,10 @@ const latestDate = rawNotes
   .sort((a, b) => b.getTime() - a.getTime())[0];
 
 const latestDateStr = formatDate(latestDate);
-const repoUrl = 'https://github.com/Fu22210/nlp-notes';
+const repoUrl = 'https://github.com/Fu22210/yet-another-nlp-notes';
+const ysdaUrl = 'https://github.com/yandexdataschool/nlp_course';
+const brainLabUrl = 'https://github.com/BRAIn-Lab-teaching/ADDITIONAL-CHAPTERS-NLP-COURSE';
+const voitaUrl = 'https://lena-voita.github.io/nlp_course.html';
 const chapterCountLabel = chapters.length === 1 ? '1 chapter' : `${chapters.length} chapters`;
 ---
 
@@ -46,7 +49,7 @@ const chapterCountLabel = chapters.length === 1 ? '1 chapter' : `${chapters.leng
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Natural Language Processing lecture notes compiled from modular Markdown chapters."
+      content="Yet Another NLP Notes — personal Natural Language Processing study notes based on YSDA NLP, BRAIn Lab Additional Chapters in NLP, Lena Voita's course, and papers."
     />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,7 +58,7 @@ const chapterCountLabel = chapters.length === 1 ? '1 chapter' : `${chapters.leng
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&display=swap"
       rel="stylesheet"
     />
-    <title>Natural Language Processing — Lecture Notes</title>
+    <title>Yet Another NLP Notes</title>
   </head>
   <body id="top">
     <div class="spine-bar" aria-hidden="true"></div>
@@ -63,7 +66,7 @@ const chapterCountLabel = chapters.length === 1 ? '1 chapter' : `${chapters.leng
     <div class="shell">
       <header class="mobile-header">
         <div class="mobile-bar-row">
-          <a class="mobile-brand" href="#top">NLP Lecture Notes</a>
+          <a class="mobile-brand" href="#top">Yet Another NLP Notes</a>
           <div class="mobile-actions">
             <a href="#contents">Contents</a>
             <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -84,8 +87,8 @@ const chapterCountLabel = chapters.length === 1 ? '1 chapter' : `${chapters.leng
       </header>
 
       <aside class="rail" aria-label="Book navigation">
-        <a class="rail-title" href="#top">Natural Language Processing</a>
-        <p class="rail-course">Lecture Notes</p>
+        <a class="rail-title" href="#top">Yet Another NLP Notes</a>
+        <p class="rail-course">Natural Language Processing</p>
 
         <nav class="rail-nav" aria-label="Chapters and sections">
           <p class="rail-heading">Contents</p>
@@ -129,16 +132,20 @@ const chapterCountLabel = chapters.length === 1 ? '1 chapter' : `${chapters.leng
 
       <main class="monograph">
         <header class="book-header">
-          <h1 class="book-title">Natural Language Processing</h1>
-          <p class="book-subtitle">Lecture Notes</p>
+          <h1 class="book-title">Yet Another NLP Notes</h1>
+          <p class="book-subtitle">Natural Language Processing</p>
           <p class="book-abstract">
-            Working study notes compiled into one continuous document. Each chapter is written
-            as a standalone Markdown file in <code>notes/</code> and assembled here at build time.
+            Personal study notes compiled into a single page from standalone Markdown chapters in
+            <code>notes/</code>. Based on the{' '}
+            <a href={ysdaUrl} target="_blank" rel="noopener noreferrer">YSDA NLP course</a>,{' '}
+            <a href={brainLabUrl} target="_blank" rel="noopener noreferrer">BRAIn Lab's Additional Chapters in NLP</a>,{' '}
+            <a href={voitaUrl} target="_blank" rel="noopener noreferrer">Lena Voita's NLP Course</a>,
+            and papers and topics I find interesting along the way.
           </p>
           <div class="book-colophon">
             <span>{chapterCountLabel}</span>
             {latestDateStr && <span>Updated {latestDateStr}</span>}
-            <a href={repoUrl} target="_blank" rel="noopener noreferrer">github.com/Fu22210/nlp-notes</a>
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer">github.com/Fu22210/yet-another-nlp-notes</a>
           </div>
         </header>
 
@@ -204,8 +211,8 @@ const chapterCountLabel = chapters.length === 1 ? '1 chapter' : `${chapters.leng
         ))}
 
         <footer class="page-footer">
-          <span>Natural Language Processing Lecture Notes</span>
-          <a href={repoUrl} target="_blank" rel="noopener noreferrer">Fu22210/nlp-notes</a>
+          <span>Yet Another NLP Notes</span>
+          <a href={repoUrl} target="_blank" rel="noopener noreferrer">Fu22210/yet-another-nlp-notes</a>
         </footer>
       </main>
     </div>
