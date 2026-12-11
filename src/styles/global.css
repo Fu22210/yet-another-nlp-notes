@@ -84,6 +84,242 @@ summary:focus-visible {
 }
 
 /* ==========================================================================
+   Dedicated Landing / Cover Page (Separate from Continuous Notes View)
+   ========================================================================== */
+.home-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 5px 24px 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.home-topbar-brand {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-topbar-brand:hover {
+  color: var(--burgundy);
+  text-decoration: none;
+}
+
+.home-topbar-nav {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  font-size: 0.88rem;
+}
+
+.home-topbar-nav > a {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.home-topbar-nav > a:hover {
+  color: var(--burgundy);
+  text-decoration: underline;
+}
+
+.home-main {
+  flex: 1;
+  padding: 56px 0 32px;
+}
+
+@media (max-width: 560px) {
+  .home-main {
+    padding: 36px 0 24px;
+  }
+  .home-topbar-nav {
+    gap: 12px;
+  }
+}
+
+.cover-hero {
+  padding-bottom: 36px;
+}
+
+.cover-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 9px 20px;
+  background: var(--burgundy);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: background-color 0.14s ease;
+}
+
+.btn-primary:hover {
+  background: var(--burgundy-dark);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.btn-link {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+}
+
+.btn-link:hover {
+  color: var(--burgundy);
+  text-decoration-color: var(--burgundy);
+}
+
+.cover-stat {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Structured Academic Frontmatter Rows (About / Author / Contributing) */
+.frontmatter {
+  border-top: 1px solid var(--rule);
+}
+
+.fm-row {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: 8px 28px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+
+@media (max-width: 620px) {
+  .fm-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 20px 0;
+  }
+}
+
+.fm-label {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.fm-content p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.66;
+  color: var(--ink-body);
+  text-wrap: pretty;
+}
+
+.fm-content p + p {
+  margin-top: 10px;
+}
+
+.fm-caveat {
+  color: var(--ink-muted) !important;
+  font-size: 0.88rem !important;
+}
+
+.fm-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 0.88rem !important;
+}
+
+.home-toc {
+  margin-top: 44px;
+}
+
+.home-toc-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.home-toc-header .book-toc-heading {
+  margin: 0;
+}
+
+.home-toc-all {
+  font-size: 0.84rem;
+  color: var(--burgundy);
+  text-decoration: none;
+}
+
+.home-toc-all:hover {
+  text-decoration: underline;
+}
+
+/* Compact Header on Dedicated Notes Page */
+.notes-header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 36px;
+}
+
+.notes-header-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.notes-page-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.2vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.notes-back-link {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.notes-back-link:hover {
+  color: var(--burgundy);
+  text-decoration: underline;
+}
+
+.notes-lead {
+  margin: 8px 0 0;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}
+
+.notes-lead-meta {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
    Page Shell: Quiet White Left Contents Rail + Reading Column
    ========================================================================== */
 .shell {
@@ -135,13 +371,15 @@ summary:focus-visible {
 .mobile-actions {
   display: flex;
   align-items: baseline;
-  gap: 16px;
+  gap: 14px;
   font-size: 0.86rem;
+  flex-shrink: 0;
 }
 
 .mobile-actions a {
   color: var(--ink-muted);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .mobile-actions a:hover {
@@ -372,8 +610,8 @@ summary:focus-visible {
   border-top: 1px solid var(--rule);
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  font-size: 0.8rem;
+  gap: 6px 12px;
+  font-size: 0.79rem;
 }
 
 .rail-footer a,

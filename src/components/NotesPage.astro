@@ -2,15 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
-import {
-  AUTHOR_EMAIL,
-  AUTHOR_GITHUB_URL,
-  BRAINLAB_URL,
-  REPO_URL,
-  UI,
-  VOITA_URL,
-  YSDA_URL,
-} from '../data/i18n';
+import { AUTHOR_GITHUB_URL, REPO_URL, UI } from '../data/i18n';
 import { chapterSlug, formatDate, getLangNotes, noteOrder, withBase, type Lang } from '../utils/notes';
 
 interface Props {
@@ -53,8 +45,9 @@ const latestDate = langNotes
   .sort((a, b) => b.getTime() - a.getTime())[0];
 
 const latestDateStr = formatDate(latestDate, lang);
-const enHref = withBase('/');
-const ruHref = withBase('/ru/');
+const homeHref = withBase(lang === 'ru' ? '/ru/' : '/');
+const notesEnHref = withBase('/notes/');
+const notesRuHref = withBase('/ru/notes/');
 ---
 
 <!doctype html>
@@ -70,7 +63,7 @@ const ruHref = withBase('/ru/');
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&display=swap"
       rel="stylesheet"
     />
-    <title>{t.pageTitle}</title>
+    <title>{t.notesTitle}</title>
   </head>
   <body id="top">
     <div class="spine-bar" aria-hidden="true"></div>
@@ -78,22 +71,22 @@ const ruHref = withBase('/ru/');
     <div class="shell">
       <header class="mobile-header">
         <div class="mobile-bar-row">
-          <a class="mobile-brand" href="#top">{t.brandTitle}</a>
+          <a class="mobile-brand" href={homeHref}>{t.brandTitle}</a>
           <div class="mobile-actions">
+            <a href={homeHref}>{t.navHome}</a>
             <span class="lang-switch" aria-label="Language">
               {lang === 'en' ? (
                 <span class="lang-current" aria-current="page">EN</span>
               ) : (
-                <a class="lang-link" href={enHref} data-lang-switch>EN</a>
+                <a class="lang-link" href={notesEnHref} data-lang-switch>EN</a>
               )}
               <span class="lang-sep" aria-hidden="true">/</span>
               {lang === 'ru' ? (
                 <span class="lang-current" aria-current="page">RU</span>
               ) : (
-                <a class="lang-link" href={ruHref} data-lang-switch>RU</a>
+                <a class="lang-link" href={notesRuHref} data-lang-switch>RU</a>
               )}
             </span>
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </div>
         {chapters.length > 0 && (
@@ -112,29 +105,29 @@ const ruHref = withBase('/ru/');
         )}
       </header>
 
-      <aside class="rail" aria-label={t.contents}>
+      <aside class="rail" aria-label={t.contentsHeading}>
         <div class="rail-header-row">
           <div>
-            <a class="rail-title" href="#top">{t.brandTitle}</a>
+            <a class="rail-title" href={homeHref}>{t.brandTitle}</a>
             <p class="rail-course">{t.subtitle}</p>
           </div>
           <nav class="lang-switch" aria-label="Language">
             {lang === 'en' ? (
               <span class="lang-current" aria-current="page">EN</span>
             ) : (
-              <a class="lang-link" href={enHref} data-lang-switch>EN</a>
+              <a class="lang-link" href={notesEnHref} data-lang-switch>EN</a>
             )}
             <span class="lang-sep" aria-hidden="true">/</span>
             {lang === 'ru' ? (
               <span class="lang-current" aria-current="page">RU</span>
             ) : (
-              <a class="lang-link" href={ruHref} data-lang-switch>RU</a>
+              <a class="lang-link" href={notesRuHref} data-lang-switch>RU</a>
             )}
           </nav>
         </div>
 
-        <nav class="rail-nav" aria-label={t.contents}>
-          <p class="rail-heading">{t.contents}</p>
+        <nav class="rail-nav" aria-label={t.contentsHeading}>
+          <p class="rail-heading">{t.contentsHeading}</p>
           {chapters.length > 0 ? (
             <ol class="rail-chapters">
               {chapters.map((ch) => (
@@ -171,6 +164,7 @@ const ruHref = withBase('/ru/');
         </nav>
 
         <div class="rail-footer">
+          <a href={homeHref}>{t.navHome}</a>
           <a href="#top">{t.top}</a>
           <button type="button" id="print-btn">{t.printPdf}</button>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -178,119 +172,55 @@ const ruHref = withBase('/ru/');
       </aside>
 
       <main class="monograph">
-        <header class="book-header">
-          <div class="book-title-row">
-            <h1 class="book-title">{t.brandTitle}</h1>
+        <header class="notes-header">
+          <div class="notes-header-top">
+            <h1 class="notes-page-title">{t.navNotes}</h1>
+            <a class="notes-back-link" href={homeHref}>{t.navHome}</a>
           </div>
-          <p class="book-subtitle">{t.subtitle}</p>
-          <p class="book-abstract">
-            {t.introStart}
-            <a href={YSDA_URL} target="_blank" rel="noopener noreferrer">{t.ysdaLabel}</a>,{' '}
-            <a href={BRAINLAB_URL} target="_blank" rel="noopener noreferrer">{t.brainLabLabel}</a>
-            {t.introAnd}
-            <a href={VOITA_URL} target="_blank" rel="noopener noreferrer">{t.voitaLabel}</a>{t.introEnd}
+          <p class="notes-lead">
+            {t.notesLead}
+            {chapters.length > 0 && (
+              <span class="notes-lead-meta">
+                {' '}{t.chaptersWord(chapters.length)}{latestDateStr ? `, ${t.updated(latestDateStr).toLowerCase()}` : ''}.
+              </span>
+            )}
           </p>
-          <dl class="book-meta">
-            <div class="book-meta-row">
-              <dt>{t.authorLabel}</dt>
-              <dd class="book-meta-links">
-                <a class="author-name" href={AUTHOR_GITHUB_URL} target="_blank" rel="noopener noreferrer">
-                  {t.authorName}
-                </a>
-                <a href={AUTHOR_GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href={`mailto:${AUTHOR_EMAIL}`}>{t.emailLabel}</a>
-              </dd>
-            </div>
-            <div class="book-meta-row">
-              <dt>{t.sourceLabel}</dt>
-              <dd class="book-meta-links">
-                <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-                  Fu22210/yet-another-nlp-notes
-                </a>
-                {chapters.length > 0 && <span>{t.chaptersWord(chapters.length)}</span>}
-                {latestDateStr && <span>{t.updated(latestDateStr)}</span>}
-                <span class="lang-switch" aria-label="Language">
-                  {lang === 'en' ? (
-                    <span class="lang-current" aria-current="page">EN</span>
-                  ) : (
-                    <a class="lang-link" href={enHref} data-lang-switch>EN</a>
-                  )}
-                  <span class="lang-sep" aria-hidden="true">/</span>
-                  {lang === 'ru' ? (
-                    <span class="lang-current" aria-current="page">RU</span>
-                  ) : (
-                    <a class="lang-link" href={ruHref} data-lang-switch>RU</a>
-                  )}
-                </span>
-              </dd>
-            </div>
-          </dl>
         </header>
 
-        <section class="book-toc" id="contents" aria-label={t.contents}>
-          <h2 class="book-toc-heading">{t.contents}</h2>
-          {chapters.length > 0 ? (
-            <ol class="toc-list">
-              {chapters.map((ch) => (
-                <li class="toc-chapter">
-                  <div class="toc-chapter-row">
-                    <span class="toc-chapter-num">{ch.num}.</span>
-                    <a class="toc-chapter-link" href={`#${ch.slug}`}>
-                      {ch.entry.data.title}
-                    </a>
-                    <span class="toc-leader" aria-hidden="true"></span>
-                    {ch.dateStr && <span class="toc-date">{ch.dateStr}</span>}
-                  </div>
-                  {ch.sections.length > 0 && (
-                    <ol class="toc-sublist">
-                      {ch.sections.map((sec) => (
-                        <li>
-                          <a href={`#${sec.id}`}>
-                            <span class="toc-subnum">{sec.label}</span>
-                            {sec.text}
-                          </a>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p class="empty-state">{t.emptyBody}</p>
-          )}
-        </section>
-
-        {chapters.map((ch) => (
-          <article class="chapter" id={ch.slug} data-chapter-num={ch.num}>
-            <header class="chapter-header">
-              <div class="chapter-kicker-row">
-                <a class="chapter-label" href={`#${ch.slug}`}>
-                  {t.chapterLabel(ch.num)}
-                </a>
-                <div class="chapter-links">
-                  {ch.dateStr && <span>{ch.dateStr}</span>}
-                  <a
-                    class="chapter-edit-link"
-                    href={ch.editUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    notes/{lang}/{ch.slug}.md
+        {chapters.length > 0 ? (
+          chapters.map((ch) => (
+            <article class="chapter" id={ch.slug} data-chapter-num={ch.num}>
+              <header class="chapter-header">
+                <div class="chapter-kicker-row">
+                  <a class="chapter-label" href={`#${ch.slug}`}>
+                    {t.chapterLabel(ch.num)}
                   </a>
+                  <div class="chapter-links">
+                    {ch.dateStr && <span>{ch.dateStr}</span>}
+                    <a
+                      class="chapter-edit-link"
+                      href={ch.editUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      notes/{lang}/{ch.slug}.md
+                    </a>
+                  </div>
                 </div>
-              </div>
-              <h2 class="chapter-title">{ch.entry.data.title}</h2>
-              {ch.entry.data.summary && (
-                <p class="chapter-summary">{ch.entry.data.summary}</p>
-              )}
-            </header>
+                <h2 class="chapter-title">{ch.entry.data.title}</h2>
+                {ch.entry.data.summary && (
+                  <p class="chapter-summary">{ch.entry.data.summary}</p>
+                )}
+              </header>
 
-            <div class="chapter-body">
-              <ch.Content />
-            </div>
-          </article>
-        ))}
+              <div class="chapter-body">
+                <ch.Content />
+              </div>
+            </article>
+          ))
+        ) : (
+          <p class="empty-state">{t.emptyNotes}</p>
+        )}
 
         <footer class="page-footer">
           <a href={AUTHOR_GITHUB_URL} target="_blank" rel="noopener noreferrer">{t.authorName}</a>
@@ -379,7 +309,6 @@ const ruHref = withBase('/ru/');
           });
         };
 
-        // Preserve current chapter position when switching between EN and RU
         document.querySelectorAll('[data-lang-switch]').forEach((link) => {
           link.addEventListener('click', (e) => {
             const targetChapter = currentActiveChapter || (window.location.hash.match(/^#([a-z0-9-]+)/)?.[1] ?? '');

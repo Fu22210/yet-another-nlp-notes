@@ -2,8 +2,8 @@
 
 Bilingual (EN / RU) personal study notes on Natural Language Processing, compiled into a single continuous page per language from standalone Markdown chapters in [`notes/en/`](./notes/en) and [`notes/ru/`](./notes/ru).
 
-- **English:** https://fu22210.github.io/yet-another-nlp-notes/
-- **Русский:** https://fu22210.github.io/yet-another-nlp-notes/ru/
+- **English:** https://fu22210.github.io/yet-another-nlp-notes/ (notes at `/notes/`)
+- **Русский:** https://fu22210.github.io/yet-another-nlp-notes/ru/ (конспект на `/ru/notes/`)
 
 ## Sources & Inspiration
 

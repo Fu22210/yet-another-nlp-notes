@@ -118,7 +118,7 @@ function cmdNew(args) {
   for (const l of targetLangs) {
     const filePath = createChapterFile(l, filename, title);
     created.push(filePath);
-    const urlPath = l === 'ru' ? 'ru/' : '';
+    const urlPath = l === 'ru' ? 'ru/notes/' : 'notes/';
     console.log(`Created notes/${l}/${filename}`);
     console.log(`Anchor: http://localhost:4321/yet-another-nlp-notes/${urlPath}#${num}-${slug}`);
   }
