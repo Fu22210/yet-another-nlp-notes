@@ -8,13 +8,19 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOTES_DIR = path.join(ROOT, 'notes');
 const LIVE_URL = 'https://fu22210.github.io/yet-another-nlp-notes/';
 
-const BUILTIN_PARTS = [
-  { key: 'classical', en: 'Classical NLP', ru: 'Классический NLP' },
-  { key: 'neural', en: 'Neural NLP & Transformers', ru: 'Нейросетевой NLP и трансформеры' },
-  { key: 'llm', en: 'Large Language Models', ru: 'Большие языковые модели (LLM)' },
-  { key: 'efficiency', en: 'Efficient Training & Inference', ru: 'Эффективное обучение и инференс' },
-  { key: 'special', en: 'Selected Topics & Papers', ru: 'Избранные темы и статьи' },
-];
+const PARTS_FILE = path.join(ROOT, 'src', 'data', 'parts.ts');
+
+function readConfiguredParts() {
+  if (!fs.existsSync(PARTS_FILE)) return [];
+  const raw = fs.readFileSync(PARTS_FILE, 'utf8');
+  const results = [];
+  const regex = /key:\s*['"]([^'"]+)['"][\s\S]*?en:\s*['"]([^'"]+)['"][\s\S]*?ru:\s*['"]([^'"]+)['"]/g;
+  let m;
+  while ((m = regex.exec(raw)) !== null) {
+    results.push({ key: m[1], en: m[2], ru: m[3] });
+  }
+  return results;
+}
 
 const CYR_MAP = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z',
@@ -112,7 +118,7 @@ function cmdNew(args) {
 
   const title = titleParts.join(' ').trim();
   if (!title) {
-    console.error('Usage: ./note new "Chapter Title" [--part classical|neural|llm|efficiency|special|"Custom"] [--lang en|ru | --both] [--open]');
+    console.error('Usage: ./note new "Chapter Title" [--part key|"Custom"] [--lang en|ru | --both] [--open]');
     process.exit(1);
   }
 
@@ -137,9 +143,14 @@ function cmdNew(args) {
 }
 
 function cmdParts() {
-  console.log('Predefined parts (configured in src/data/parts.ts):');
-  for (const p of BUILTIN_PARTS) {
-    console.log(`  ${p.key.padEnd(12)} EN: ${p.en.padEnd(32)} RU: ${p.ru}`);
+  const parts = readConfiguredParts();
+  console.log('Configured parts (from src/data/parts.ts):');
+  if (parts.length === 0) {
+    console.log('  (none)');
+  } else {
+    for (const p of parts) {
+      console.log(`  ${p.key.padEnd(12)} EN: ${p.en.padEnd(32)} RU: ${p.ru}`);
+    }
   }
   console.log('\nYou can also pass any custom name: ./note new "Agents" --part "Agents & Tool Use"');
 }
